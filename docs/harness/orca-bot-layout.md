@@ -4,9 +4,9 @@ What Orca expects in a bot's home folder, which file names and terms it uses, wh
 
 ## What this was checked against
 
-Checked on 2026-12-09. Sources, in order of authority:
+Layout checked on 2026-12-09. CLI references rechecked on 2026-12-20. Sources, in order of authority:
 
-1. The installed Orca CLI, version 1.4.298 (`orca --version`): `orca skills get orca-cli`, its references `bots`, `bot-import` and `automations`, `orca skills get orchestration`, and `--help` of `orca bot` and its subcommands.
+1. The installed Orca CLI, version 1.4.314 (`orca --version`). See the [CLI checks below](#checking-this-document-after-an-orca-update) for the topic references and command help.
 2. The Orca source, `stablyai/orca` at commit `ed149abb125` (package version 1.4.214, 2026-11-25). The source is older than the installed app. Where behavior could differ, the same logic was looked up in the installed app bundle; those places are marked "1.4.298 bundle".
 3. Bot homes on one machine, under `~/.orca/bots/`, read only.
 
@@ -115,7 +115,7 @@ A second route, separate from the home (`src/main/bots/bot-skill-projects.ts`):
 
 None of these is a file a template can drop into the home. Each is created by a command or in the app.
 
-The `bots` and `automations` references in `orca skills get orca-cli` cover the commands. Orca keeps these records outside the template:
+The [CLI checks below](#checking-this-document-after-an-orca-update) point to the guides for managing these records.
 
 - Bot records and linked project settings are reflected in `bot.json`. Shared skills live under `bot-linked-skills/`.
 - Automations, webhook calls and chats live in Orca. The automation store's file was **not identified**.
@@ -185,9 +185,11 @@ Run these and compare with the sections above. When something differs, update th
 | Compare | With |
 | --- | --- |
 | `orca --version` | The version at the top |
-| `orca skills get orca-cli --reference references/bots.md` | The records listed under "What Orca keeps outside the home" |
-| `orca skills get orca-cli --reference references/bot-import.md`, step 4 | SOUL shape, memory format, `skills/<name>/` and "Orca links it for every agent" |
-| `orca skills get orca-cli --reference references/automations.md` | The automation records and the `pstack.ts automations` mapping |
+| `orca skills get orca-cli --reference bots` | Index of bot topics, including connector and tool commands |
+| `orca skills get orca-cli --reference takeover` | Bot and chat commands |
+| `orca skills get orca-cli --reference items` | Item commands |
+| `orca skills get orca-cli --reference bot-import`, step 4 | SOUL shape, memory format, `skills/<name>/` and "Orca links it for every agent" |
+| `orca skills get orca-cli --reference automations` | Automations and webhooks, including the `pstack.ts automations` mapping |
 | `orca bot --help`, `orca bot create --help`, `orca automations create --help` | Flags used by `offer-bot` in `scripts/pstack.ts` and by `automations` in `scripts/bot_automations.ts` |
 | `AGENTS.md` in any bot home | "Files Orca owns and rewrites" and the memory rule |
 | In the Orca source: `src/main/bots/bot-home.ts`, `bot-own-skills.ts`, `bot-skill-projects.ts`, `bot-preamble.ts`, `src/shared/bot-soul.ts`, `src/shared/bot-memory-lines.ts`, `src/shared/bots/bot-package.ts` | The file lists, the link rules and the formats |
