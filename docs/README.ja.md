@@ -15,14 +15,21 @@
 
 ## インストール
 
-このリポジトリは安全対策を加えたフォークです。確認済みのコピーが動くように、ローカルのチェックアウトからインストールしてください。上流のコマンド（`npx skills add posaune0423/pstack-orca`、`/plugin marketplace add posaune0423/pstack-orca`、`orca plugin install posaune0423.pstack-orca`）は上流の作者のコピーを取得します。Orca カタログからインストールしたプラグインは自動で更新されます。
+このリポジトリは安全対策を加えたフォークです。確認済みのコピーが動くように、必ずローカルのクローンからインストールしてください。リポジトリ名や Orca カタログからはインストールしないでください。上流のコマンド（`npx skills add posaune0423/pstack-orca`、`/plugin marketplace add posaune0423/pstack-orca`、`orca plugin install posaune0423.pstack-orca`）は上流の作者のコピーを取得します。Orca カタログからインストールしたプラグインは自動で更新されます。
+
+最初にフォークを一度クローンします。以下のコマンドはクローンが `$HOME/Developer/pstack-orca` にある前提です。別の場所に置いた場合はパスを読み替えてください。
+
+```sh
+git clone https://github.com/abhishekthakur7/pstack-orca.git "$HOME/Developer/pstack-orca"
+```
 
 ### プロジェクトでスキルを共有する
 
-このチェックアウトで実行します。Claude Code、Codex と `.agents/skills/` に対応する他のホスト向けに、すべてのスキルをプロジェクトのスキルフォルダへリンクします。`--dry-run` を付けると事前に確認できます。
+クローンしたフォルダで実行します。Claude Code、Codex と `.agents/skills/` に対応する他のホスト向けに、すべてのスキルをプロジェクトのスキルフォルダへリンクします。`--dry-run` を付けると事前に確認できます。
 
 ```sh
-deno run -A scripts/pstack.ts install --target all --project /absolute/path/to/project
+cd "$HOME/Developer/pstack-orca"
+deno run -A scripts/pstack.ts install --target all --project "$HOME/path/to/project"
 ```
 
 ### オプションのプラグイン
@@ -30,16 +37,16 @@ deno run -A scripts/pstack.ts install --target all --project /absolute/path/to/p
 **Claude Code** はフォルダからスキルとサブエージェントを読み込みます。
 
 ```sh
-claude --plugin-dir /absolute/path/to/pstack-orca
+claude --plugin-dir "$HOME/Developer/pstack-orca"
 ```
 
 **Orca プラグイン**では、サイドバーのパネルからスキルをインストールできます。Linux の外部ターミナルでは `orca` を `orca-ide` に置き換えます。
 
 ```sh
-orca plugin install /absolute/path/to/pstack-orca
+orca plugin install "$HOME/Developer/pstack-orca"
 ```
 
-権限を確認し、承認する場合は表示された `--approve` 付きのコマンドを実行します。スキルを使うにはサイドバーで **Install skills** を選びます。ref を付けずにリポジトリ名でインストールしないでください。Orca は最新のバージョンタグを選ぶため、このフォークのブランチではなく上流のリリースが入ります。
+権限を確認し、承認する場合は表示された `--approve` 付きのコマンドを実行します。スキルを使うにはサイドバーで **Install skills** を選びます。ref の有無にかかわらず、リポジトリ名ではインストールしないでください。ref がない場合、Orca は最新のバージョンタグを選ぶため、このフォークの安全対策済みのコードではなく上流のリリースが入ります。
 
 <a name="使い方"></a>
 
@@ -65,7 +72,7 @@ Codex は `$poteto-mode`、Claude Code は `/poteto-mode`、マーケットプ�
 
 ## Bot テンプレート
 
-このチェックアウトから bot を作成すると、`bots/` にある確認済みのファイルが使われます。1 つ目のコマンドは Orca に bot の作成カードを表示します（Orca の bot チャットから実行します）。2 つ目はテンプレートが新しい bot のフォルダに書き込む内容を事前確認します。3 つ目が実際に書き込みます。カードから作った bot にはすでに `SOUL.md` があるため、3 つ目のコマンドには `--replace-soul` が必要です。元のファイルは先に bot フォルダの `.pstack-orca/` に保存されます。1 つ目のコマンドも `--apply` を外すと事前確認だけを行います。
+クローンから bot を作成すると、`bots/` にある確認済みのファイルが使われます。以下のコマンドはクローンしたフォルダで実行します。1 つ目のコマンドは Orca に bot の作成カードを表示します（Orca の bot チャットから実行します）。2 つ目はテンプレートが新しい bot のフォルダに書き込む内容を事前確認します。3 つ目が実際に書き込みます。カードから作った bot にはすでに `SOUL.md` があるため、3 つ目のコマンドには `--replace-soul` が必要です。元のファイルは先に bot フォルダの `.pstack-orca/` に保存されます。1 つ目のコマンドも `--apply` を外すと事前確認だけを行います。
 
 ```sh
 deno run -A scripts/pstack.ts offer-bot --template <template> --agent claude --apply
