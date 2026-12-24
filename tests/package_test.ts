@@ -332,6 +332,86 @@ Deno.test("model configuration validates provider catalog, persists choices thro
       ["codex", "gemini"],
     );
     for (
+      const bad of [
+        [...args, "--agent-default", "--agent", "devin"],
+        [...args, "--role", "swarm workers", "--agent-default"],
+        [
+          ...args,
+          "--role",
+          "swarm workers",
+          "--agent",
+          "devin",
+          "--agent-default",
+          "--model",
+          "swe-2-1",
+        ],
+        [
+          ...args,
+          "--role",
+          "swarm workers",
+          "--agent",
+          "devin",
+          "--agent-default",
+          "--effort",
+          "high",
+        ],
+        [
+          ...args,
+          "--role",
+          "swarm workers",
+          "--agent",
+          "devin",
+          "--agent-default",
+          "--catalog",
+          catalog,
+        ],
+      ]
+    ) {
+      assert.throws(() => cli(bad), /--agent-default/);
+    }
+    assert.throws(
+      () =>
+        cli([
+          ...args,
+          "--role",
+          "swarm workers",
+          "--agent",
+          "devin",
+          "--agent-default",
+          "--inherit",
+        ]),
+      /--inherit/,
+    );
+    assert.deepEqual(
+      cli([
+        ...args,
+        "--role",
+        "swarm workers",
+        "--agent",
+        "devin",
+        "--agent-default",
+      ]).config.roles["swarm workers"],
+      { agent: "devin" },
+    );
+    assert.deepEqual(
+      cli([
+        ...panel,
+        "--agent",
+        "devin",
+        "--agent-default",
+        "--append",
+      ]).config.roles["arena runners"],
+      [
+        { agent: "codex", model: "known" },
+        { agent: "gemini", model: "g" },
+        { agent: "devin" },
+      ],
+    );
+    assert.deepEqual(
+      cli([...args, "--budget", "small"]).config.roles["swarm workers"],
+      { agent: "devin" },
+    );
+    for (
       const f of ["skills/setup-pstack/SKILL.md", "docs/harness/claude-code.md"]
     ) {
       save(
@@ -343,6 +423,41 @@ Deno.test("model configuration validates provider catalog, persists choices thro
       );
     }
     assert.throws(() => modelDefaults(d), /bug-fix.*new-model/);
+  }));
+Deno.test("model setup accepts only plain IDs for an agent default", () =>
+  temp((d) => {
+    const out = join(d, "config");
+    const role = "swarm workers";
+    const args = ["setup", "--output", out, "--role", role, "--agent-default"];
+    for (const agent of ["claude-agent-teams", "opencode2"]) {
+      assert.deepEqual(cli([...args, "--agent", agent]).config.roles[role], {
+        agent,
+      });
+    }
+    const original = Deno.readTextFileSync(out);
+    assert.throws(() => cli([...args, "--agent", "x; id"]), /Invalid agent ID/);
+    assert.equal(Deno.readTextFileSync(out), original);
+  }));
+Deno.test("model setup rejects explicitly empty conflicting options", () =>
+  temp((d) => {
+    const out = join(d, "config");
+    const setup = ["setup", "--output", out];
+    cli(setup);
+    const original = Deno.readTextFileSync(out);
+    const role = [...setup, "--role", "swarm workers"];
+
+    for (const flag of ["--model=", "--effort=", "--catalog="]) {
+      assert.throws(
+        () => cli([...role, "--agent", "devin", "--agent-default", flag]),
+        /--agent-default/,
+        flag,
+      );
+      assert.equal(Deno.readTextFileSync(out), original);
+    }
+    for (const flag of ["--agent=", "--model=", "--effort=", "--catalog="]) {
+      assert.throws(() => cli([...role, "--inherit", flag]), /--inherit/, flag);
+      assert.equal(Deno.readTextFileSync(out), original);
+    }
   }));
 Deno.test("bot install preserves reviewed content, memory, archives and skill ownership", () =>
   temp((d) => {

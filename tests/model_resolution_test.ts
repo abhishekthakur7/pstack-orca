@@ -174,3 +174,142 @@ Deno.test("project configuration takes precedence and inherit-parent omits overr
       effort: "xhigh",
     });
   }));
+
+Deno.test("preserves user-wide agent defaults across native, Orca, and panel routes", () =>
+  temp((project) => {
+    const source = join(project, ".config/pstack-orca/models.json");
+    const devin = { agent: "devin" };
+    const panel = "arena runners";
+    save(
+      source,
+      JSON.stringify({
+        roles: {
+          [role]: devin,
+          [panel]: [devin, "auto"],
+        },
+      }),
+    );
+
+    assert.deepEqual(resolve(project, project, "devin").roles[role], devin);
+    assert.deepEqual(
+      resolve(project, project, "claude", { inOrca: true }).roles[role],
+      {
+        orca: devin,
+        fallback: { agent: "claude", model: "opus" },
+      },
+    );
+    assert.deepEqual(resolve(project, project, "claude").roles[role], {
+      requested: devin,
+      fallback: { agent: "claude", model: "opus" },
+    });
+    assert.deepEqual(
+      resolve(project, project, "claude", { inOrca: true }).roles[panel],
+      [{ orca: devin }, { agent: "claude" }],
+    );
+    assert.deepEqual(resolve(project, project, "claude").roles[panel], [
+      { unavailable: devin },
+      { agent: "claude" },
+    ]);
+
+    for (
+      const invalid of [
+        { agent: "devin", effort: "high" },
+        { agent: "devin", model: "" },
+        { agent: "x; id" },
+      ]
+    ) {
+      save(source, JSON.stringify({ roles: { [role]: invalid } }));
+      const bad = command(
+        Deno.execPath(),
+        [
+          "run",
+          "--no-config",
+          "--allow-read",
+          "--allow-env=HOME,USERPROFILE,ORCA_AGENT_SESSION_ID,ORCA_TERMINAL_HANDLE",
+          resolver,
+          "--host",
+          "claude",
+          "--project",
+          project,
+        ],
+        project,
+        { HOME: project, USERPROFILE: project },
+      );
+      assert.notEqual(bad.status, 0);
+      assert.match(bad.err, /Invalid role 'feature, refactoring'/);
+    }
+  }));
+
+Deno.test("project agent defaults require a matching user-wide selection for Orca dispatch", () =>
+  temp((project) => {
+    const source = join(project, ".pstack/models.json");
+    const userConfig = join(project, ".config/pstack-orca/models.json");
+    const devin = { agent: "devin" };
+    const panel = "arena runners";
+    const modeled = { agent: "codex", model: "gpt-6.2-sol" };
+    const fallback = { agent: "claude", model: "opus" };
+    save(
+      source,
+      JSON.stringify({
+        roles: {
+          [role]: devin,
+          [panel]: [devin, "auto"],
+          "bug-fix": modeled,
+        },
+      }),
+    );
+
+    function assertRoutes(allowed: boolean) {
+      const result = resolve(project, project, "claude", { inOrca: true });
+      assert.equal(result.source, source);
+      assert.deepEqual([result.roles[role], result.roles[panel]], [
+        allowed ? { orca: devin, fallback } : { requested: devin, fallback },
+        [allowed ? { orca: devin } : { unavailable: devin }, {
+          agent: "claude",
+        }],
+      ]);
+      assert.deepEqual(result.roles["bug-fix"], { orca: modeled, fallback });
+    }
+
+    assertRoutes(false);
+    assert.deepEqual(
+      resolve(project, project, "devin", { inOrca: true }).roles[role],
+      devin,
+    );
+
+    for (
+      const userRoles of [
+        { hillclimb: { agent: "opencode2" } },
+        { hillclimb: { ...devin, model: "swe" } },
+        { hillclimb: { ...devin, effort: "high" } },
+        { disabled: devin },
+      ]
+    ) {
+      save(userConfig, JSON.stringify({ roles: userRoles }));
+      assertRoutes(false);
+    }
+    save(userConfig, "invalid JSON");
+    assertRoutes(false);
+    Deno.removeSync(userConfig);
+    Deno.mkdirSync(userConfig);
+    assertRoutes(false);
+    Deno.removeSync(userConfig);
+
+    save(
+      userConfig,
+      JSON.stringify({ roles: { "interrogate reviewers": ["auto", devin] } }),
+    );
+    assertRoutes(true);
+  }));
+
+Deno.test("rejects a project agent ID with shell metacharacters even with a model", () =>
+  temp((project) => {
+    save(
+      join(project, ".pstack/models.json"),
+      JSON.stringify({ roles: { [role]: { agent: "x; id", model: "y" } } }),
+    );
+    assert.throws(
+      () => resolve(project, project, "claude", { inOrca: true }),
+      /Invalid role 'feature, refactoring'/,
+    );
+  }));

@@ -10,6 +10,7 @@ The skills are worded for Claude Code, with Codex differences in its adapter. Th
 | Claude Code | [claude-code.md](claude-code.md) |
 | Codex CLI, Codex desktop or ChatGPT Work | [codex.md](codex.md) |
 | Gemini CLI | [gemini.md](gemini.md) |
+| Devin CLI | [devin.md](devin.md) |
 
 If the session runs in Orca, also read [orca.md](orca.md). Orca supplies workspaces, bots, scheduling and cross-provider workers; it does not replace the host's native tools. If host detection is uncertain, use the exposed schemas, read files by path, inherit the current model and report capabilities that are unavailable.
 
@@ -30,7 +31,7 @@ Read shared docs and agent prompts directly at the locked revision. For a workfl
 - Use native file, shell, question and task-list tools only with accepted fields. When a question tool is absent, ask in text. Maintain the plan in text when a task-list tool is absent.
 - Give each authorized delegate the absolute `skills/poteto-mode/worker.md` and relevant skill/agent paths. If the host has no named-agent registry, read `agents/poteto-agent.md` or `agents/comment-sicko.md` into its task prompt. Never assume a `subagent_type` exists.
 - Read project `.pstack/models.json`, then `~/.config/pstack-orca/models.json`. An explicitly configured role wins over upstream example model slugs. With no portable setting, use the host's existing per-role configuration when valid; otherwise the role's default in `<pstack>/skills/setup-pstack/model-defaults.json`. A default that names a model this host cannot run, with no Orca worker to run it, means inherit the parent and say so. A model name is valid only for the provider that lists it. `/setup-pstack` writes this configuration.
-- `inherit-parent` and `auto` mean omit model and effort overrides. An object selection has `agent`, `model` and optional `effort`; a panel selection is a list of those objects or aliases. Check the live model catalog before each launch. Do not silently substitute a same-vendor review for a requested independent-vendor review.
+- `inherit-parent` and `auto` mean omit model and effort overrides. A configured object has `agent` and can include `model` and its optional `effort`. A panel selection is a list of objects or aliases. Check the live model catalog before each launch. Do not silently substitute a same-vendor review for a requested independent-vendor review.
 - A multi-vendor panel needs a runtime that can launch those providers, such as Orca. Without it, report that limitation and run only the supported review with the user's authorization. Sequential work is a fallback, not a claim of equivalent parallel or independent review.
 - `/deslop`, `control-ui`, `control-cli` and a review bot are optional. Use an installed equivalent or ordinary forge tools (`gh`, `glab`) when they cover the same operation. Otherwise report the missing operation once and continue independent work. Do not invent `/deslop`, a browser tool or a successful review.
 - Use only the current workspace's authorized transcripts. Request an explicit scope for a fleet healthcheck. A missing transcript capability is not permission to scan unrelated local chats.
@@ -38,3 +39,13 @@ Read shared docs and agent prompts directly at the locked revision. For a workfl
 - The portable `worktree-audit.sh` only scans the explicitly supplied `PSTACK_TRANSCRIPTS_DIR`. Pass this workspace's own transcript folder (`~/.claude/projects/<slug>/` in Claude Code) or a scoped export, or leave it unset. Without chat history it reports `review-no-chat-history`, never `safe`. Its Git/PR checks remain unchanged.
 
 These mappings override conflicting host-specific names, paths, default models and capability assumptions in a skill's text. All other requirements of the skill remain in effect.
+
+## Orca worker dispatch
+
+For a selection with a `model`, verify that the agent ID appears in `orca agent installed --json`. Check that `orca agent models --agent <id> --json` lists the model and, if set, the configured effort. If either check fails, the modeled entry is unavailable. Do not drop its model to launch it.
+
+A project agent-only selection for an agent other than the current host requires an agent-only selection for the same ID in a supported role in `~/.config/pstack-orca/models.json`. A missing, unreadable, or malformed user-wide file cannot authorize the route. If the resolver fails, do not launch any project agent-only selection on an Orca worker.
+
+Before launching any configured object with only an `agent`, verify that the ID appears in `orca agent installed --json` and that `orca agent models --agent <id> --json` returns `error.code` equal to `capability_unsupported`. When both checks pass, omit `--model` and `--effort` to let the agent choose its default. This also applies to a native route for a configured object. Check the source selection to distinguish that route from `inherit-parent` and `auto`.
+
+If any applicable check fails, the route is unavailable. For an unavailable single role, use its fallback or inherit the parent model if there is no fallback. Report the choice. Report an unavailable panel seat as unavailable. A seat configured without a model does not count as an independent vendor in a multi-vendor panel.

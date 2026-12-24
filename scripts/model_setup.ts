@@ -6,10 +6,11 @@ import {
   readJson,
   ROOT,
   save,
+  SLUG,
   UsageError,
 } from "./package.ts";
 import { isDeepStrictEqual } from "node:util";
-type Selection = string | { agent: string; model: string; effort?: string };
+type Selection = string | { agent: string; model?: string; effort?: string };
 interface Config {
   version: number;
   budget?: string;
@@ -24,6 +25,7 @@ interface Options {
   budget?: string;
   effort?: string;
   inherit?: boolean;
+  agentDefault?: boolean;
   append?: boolean;
   catalog?: string;
 }
@@ -63,9 +65,22 @@ export function setup(a: Options) {
   if (!budgets.includes(c.budget ?? "large")) {
     throw Error("Invalid budget in " + a.output);
   }
-  if (a.inherit && (!a.role || a.agent || a.model || a.effort)) {
+  const hasModelOptions = a.model !== undefined || a.effort !== undefined ||
+    a.catalog !== undefined;
+  if (
+    a.inherit &&
+    (!a.role || a.agent !== undefined || hasModelOptions || a.agentDefault)
+  ) {
     throw Error(
       "--inherit goes with --role alone: it runs that role on the parent chat's model",
+    );
+  }
+  if (
+    a.agentDefault &&
+    (!a.role || !a.agent || hasModelOptions)
+  ) {
+    throw Error(
+      "--agent-default goes with --role and --agent alone: it runs that role on the agent's own default model",
     );
   }
   if (a.role) {
@@ -73,7 +88,13 @@ export function setup(a: Options) {
       throw new UsageError("Unknown role: " + a.role);
     }
     let selection: Selection = "inherit-parent";
-    if (!a.inherit) {
+    if (a.agentDefault) {
+      const agent = a.agent!;
+      if (!SLUG.test(agent)) {
+        throw Error("Invalid agent ID for --agent-default");
+      }
+      selection = { agent };
+    } else if (!a.inherit) {
       if (!a.model || !a.agent || !a.catalog) {
         throw Error(
           "An explicit role needs --agent, --model and --catalog with detected model IDs",

@@ -1,9 +1,12 @@
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 
+// Match SLUG in scripts/package.ts without importing the package into the skill.
+const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
 interface Model {
   agent: string;
-  model: string;
+  model?: string;
   effort?: string;
 }
 
@@ -23,37 +26,64 @@ type Route =
 
 function parseSelection(value: unknown): Selection {
   if (value === "inherit-parent" || value === "auto") return value;
-  if (
-    value && typeof value === "object" && "agent" in value && "model" in value
-  ) {
-    const { agent, model } = value;
+  if (value && typeof value === "object" && "agent" in value) {
+    const { agent } = value;
+    const model = "model" in value ? value.model : undefined;
     const effort = "effort" in value ? value.effort : undefined;
     if (
-      typeof agent === "string" && agent && typeof model === "string" &&
-      model &&
-      (effort === undefined || typeof effort === "string" && effort)
+      typeof agent === "string" && SLUG.test(agent) &&
+      (model === undefined || typeof model === "string" && model) &&
+      (effort === undefined ||
+        model !== undefined && typeof effort === "string" && effort)
     ) return { agent, model, effort };
   }
-  throw Error("Expected an agent and model, auto, or inherit-parent");
+  throw Error(
+    "Expected an agent (with optional model and effort), auto, or inherit-parent",
+  );
 }
 
-function readConfig(paths: string[]) {
-  for (const source of paths) {
-    let data: string;
-    try {
-      data = Deno.readTextFileSync(source);
-    } catch (error) {
-      if (error instanceof Deno.errors.NotFound) continue;
-      throw error;
+function readConfig(source: string) {
+  let data: string;
+  try {
+    data = Deno.readTextFileSync(source);
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound) return;
+    throw error;
+  }
+  const config = JSON.parse(data);
+  if (
+    !config?.roles || typeof config.roles !== "object" ||
+    Array.isArray(config.roles)
+  ) {
+    throw Error("Invalid roles in " + source);
+  }
+  return { source, roles: config.roles as Record<string, unknown> };
+}
+
+function readUserAgentDefaults(
+  source: string,
+  defaultRoles: Record<string, string[]>,
+  panels: string[],
+) {
+  try {
+    const config = readConfig(source);
+    const agents = new Set<string>();
+    for (const [role, value] of Object.entries(config?.roles ?? {})) {
+      if (!Object.hasOwn(defaultRoles, role)) continue;
+      const values = panels.includes(role) && Array.isArray(value)
+        ? value
+        : [value];
+      for (const entry of values) {
+        const selection = parseSelection(entry);
+        if (typeof selection !== "string" && selection.model === undefined) {
+          agents.add(selection.agent);
+        }
+      }
     }
-    const config = JSON.parse(data);
-    if (
-      !config?.roles || typeof config.roles !== "object" ||
-      Array.isArray(config.roles)
-    ) {
-      throw Error("Invalid roles in " + source);
-    }
-    return { source, roles: config.roles as Record<string, unknown> };
+    return agents;
+  } catch {
+    // User configuration is optional when the project supplies the roles.
+    return new Set<string>();
   }
 }
 
@@ -72,10 +102,10 @@ function resolveModels(
     panels: string[];
     roles: Record<string, string[]>;
   };
-  const config = readConfig([
-    join(project, ".pstack/models.json"),
-    join(home, ".config/pstack-orca/models.json"),
-  ]);
+  const userPath = join(home, ".config/pstack-orca/models.json");
+  const projectConfig = readConfig(join(project, ".pstack/models.json"));
+  const config = projectConfig ?? readConfig(userPath);
+  let userAgentDefaults: Set<string> | undefined;
 
   const roles: Record<string, Route | Route[]> = {};
   for (const [role, defaultsForRole] of Object.entries(defaults.roles)) {
@@ -111,7 +141,16 @@ function resolveModels(
           : undefined,
         effort: selection.effort,
       };
-      if (inOrca && configuredRole) return { orca: selection, fallback };
+      if (
+        inOrca && configuredRole &&
+        (!projectConfig || selection.model !== undefined ||
+          (userAgentDefaults ??= readUserAgentDefaults(
+            userPath,
+            defaults.roles,
+            defaults.panels,
+          ))
+            .has(selection.agent))
+      ) return { orca: selection, fallback };
       return fallback
         ? { requested: selection, fallback }
         : { unavailable: selection };
