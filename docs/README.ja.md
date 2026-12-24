@@ -6,53 +6,140 @@
 
 [![パッケージのライセンス: MIT](https://img.shields.io/badge/license-MIT-1a1b1e.svg?labelColor=141517)](../LICENSE)
 
-[スキル](#スキル) · [Bot テンプレート](#bot-テンプレート) · [オートメーション](#オートメーション)
+[プラグインをインストールする](#プラグインをインストールする) · [スキルをインストールする](#スキルをインストールする) · [bot をインストールする](#bot-をインストールする) · [スキル](#スキル) · [Bot テンプレート](#bot-テンプレート) · [オートメーション](#オートメーション)
 
 </div>
+
+このリポジトリは [posaune0423/pstack-orca](https://github.com/posaune0423/pstack-orca) に安全対策を加えたフォークです。Orca プラグイン、85 個のエージェントスキル、15 個の bot テンプレートが入っています。
 
 <a name="install"></a>
 <a name="クイックスタート"></a>
 
-## インストール
+## 始める前に
 
-このリポジトリは安全対策を加えたフォークです。確認済みのコピーが動くように、必ずローカルのクローンからインストールしてください。リポジトリ名や Orca カタログからはインストールしないでください。上流のコマンド（`npx skills add posaune0423/pstack-orca`、`/plugin marketplace add posaune0423/pstack-orca`、`orca plugin install posaune0423.pstack-orca`）は上流の作者のコピーを取得します。Orca カタログからインストールしたプラグインは自動で更新されます。
+Orca と [Deno](https://deno.com) が必要です。以下の `scripts/pstack.ts` コマンドは Deno で実行します。
 
-最初にフォークを一度クローンします。以下のコマンドはクローンが `$HOME/Developer/pstack-orca` にある前提です。別の場所に置いた場合はパスを読み替えてください。
+最初にフォークを一度クローンします。以下のコマンドはすべて、クローンが `$HOME/Developer/pstack-orca` にある前提です。別の場所に置いた場合はパスを読み替えてください。
 
 ```sh
 git clone https://github.com/abhishekthakur7/pstack-orca.git "$HOME/Developer/pstack-orca"
 ```
 
-### プロジェクトでスキルを共有する
+確認済みのコピーが動くように、必ずこのクローンからインストールしてください。リポジトリ名、Orca カタログ、**Add to Orca** リンクからはインストールしないでください。どれも安全対策前の元のコードが入ります。
 
-クローンしたフォルダで実行します。Claude Code、Codex と `.agents/skills/` に対応する他のホスト向けに、すべてのスキルをプロジェクトのスキルフォルダへリンクします。`--dry-run` を付けると事前に確認できます。
+<a name="optional-plugins"></a>
 
-```sh
-cd "$HOME/Developer/pstack-orca"
-deno run -A scripts/pstack.ts install --target all --project "$HOME/path/to/project"
-```
+## プラグインをインストールする
 
-### オプションのプラグイン
+プラグインは Orca のサイドバーに **pstack for Orca** パネルを追加します。
 
-**Claude Code** はフォルダからスキルとサブエージェントを読み込みます。
+1. クローンからインストールします。
+
+   ```sh
+   orca plugin install "$HOME/Developer/pstack-orca"
+   ```
+
+2. Orca はいったん止まり、プラグインが求める権限の一覧と、末尾に `--approve <fingerprint>` が付いた同じコマンドを表示します。一覧を読み、同意する場合は表示されたコマンドを実行します。
+
+3. インストールされたことを確認します。
+
+   ```sh
+   orca plugin list
+   ```
+
+   一覧に `local.pstack-orca` が表示されます。
+
+Linux の外部ターミナルでは `orca` を `orca-ide` に置き換えます。
+
+**Claude Code（任意）。** 何もコピーせずに、スキルとサブエージェントを 1 つの Claude Code セッションに読み込むには次を実行します。
 
 ```sh
 claude --plugin-dir "$HOME/Developer/pstack-orca"
 ```
 
-**Orca プラグイン**では、サイドバーのパネルからスキルをインストールできます。Linux の外部ターミナルでは `orca` を `orca-ide` に置き換えます。
+<a name="shared-project-skills"></a>
 
-```sh
-orca plugin install "$HOME/Developer/pstack-orca"
-```
+## スキルをインストールする
 
-権限を確認し、承認する場合は表示された `--approve` 付きのコマンドを実行します。スキルを使うにはサイドバーで **Install skills** を選びます。ref の有無にかかわらず、リポジトリ名ではインストールしないでください。ref がない場合、Orca は最新のバージョンタグを選ぶため、このフォークの安全対策済みのコードではなく上流のリリースが入ります。
+次の 2 つの方法のどちらかを選びます。
+
+### すべてのプロジェクト向け（Orca のパネルから）
+
+1. Orca のサイドバーで **pstack for Orca** パネルを開きます。
+2. **Install skills** を選びます。
+
+パッケージのコピーを `~/.pstack-orca` に置き、各スキルを `~/.agents/skills` にコピーし、Claude Code のサブエージェントを `~/.claude/agents` に置きます。削除するには Orca のコマンド **pstack-orca: Remove installed skills** を実行します。
+
+### 1 つのプロジェクト向け（コマンドラインから）
+
+1. リンクされる内容を事前に確認します。
+
+   ```sh
+   cd "$HOME/Developer/pstack-orca"
+   deno run -A scripts/pstack.ts install --target claude --project "$HOME/path/to/project" --dry-run
+   ```
+
+2. 同じコマンドを `--dry-run` なしで実行します。
+
+   ```sh
+   deno run -A scripts/pstack.ts install --target claude --project "$HOME/path/to/project"
+   ```
+
+`--target` でエージェントを選びます。
+
+| `--target` | スキルのリンク先 |
+| --- | --- |
+| `claude` | `.claude/skills/` |
+| `codex` | `.agents/skills/` |
+| `cursor` | `.cursor/skills/` |
+| `gemini` | `.gemini/skills/` |
+| `all` | 上の 4 つすべて |
+
+スキルはクローンへのリンクなので、クローンの場所は動かさないでください。プロジェクトに同じ名前のスキルがすでにある場合、コマンドは何も変更せずに止まります。すべてのプロジェクト向けにホームフォルダへリンクするには、`--project <path>` を `--user` に置き換えます。
+
+<a name="bot"></a>
+<a name="bots"></a>
+
+## bot をインストールする
+
+bot の作成は Orca が行います。その後、2 つ目のコマンドがクローンにある確認済みのテンプレートを bot のフォルダへコピーします。テンプレートの id は [Bot テンプレート](#bot-テンプレート)の表から選びます。
+
+1. Orca 内のチャットで、エージェントに次のコマンドを実行させます。Orca はそのチャットに **Create bot** カードを表示します。`--agent` は bot を動かすエージェントで、`claude` や `codex` を指定します。
+
+   ```sh
+   cd "$HOME/Developer/pstack-orca"
+   deno run -A scripts/pstack.ts offer-bot --template <template> --agent claude --apply
+   ```
+
+2. カードの **Create bot** を押します。
+
+3. 新しい bot のフォルダを確認します。Orca は bot を `~/.orca/bots/` に置きます。
+
+   ```sh
+   ls ~/.orca/bots
+   ```
+
+4. テンプレートがそのフォルダに書き込む内容を事前に確認します。
+
+   ```sh
+   deno run -A scripts/pstack.ts install-bot --template <template> --bot-home "$HOME/.orca/bots/<bot-folder>"
+   ```
+
+5. 書き込みます。
+
+   ```sh
+   deno run -A scripts/pstack.ts install-bot --template <template> --bot-home "$HOME/.orca/bots/<bot-folder>" --replace-soul --apply
+   ```
+
+   新しい bot にはすでに `SOUL.md` があるため、`--replace-soul` が必要です。元のファイルは先に bot フォルダの `.pstack-orca/` に保存されます。
+
+**pstack** が必要なテンプレートはクローンにあるワークフローを読むので、クローンの場所は動かさないでください。Slack や Gmail が必要なテンプレートは、Orca でそのサービスを bot に接続する必要もあります。bot を決まった時刻に動かすには[オートメーション](#オートメーション)を参照してください。
 
 <a name="使い方"></a>
 
 ## スキル
 
-Codex は `$poteto-mode`、Claude Code は `/poteto-mode`、マーケットプレイス経由なら `/pstack-orca:poteto-mode` で起動します。
+Codex は `$poteto-mode`、Claude Code は `/poteto-mode`、`claude --plugin-dir` で読み込んだ場合は `/pstack-orca:poteto-mode` で起動します。
 
 <!-- generated:skills -->
 
@@ -68,17 +155,9 @@ Codex は `$poteto-mode`、Claude Code は `/poteto-mode`、マーケットプ�
 
 <!-- /generated:skills -->
 
-<a name="bot"></a>
-
 ## Bot テンプレート
 
-クローンから bot を作成すると、`bots/` にある確認済みのファイルが使われます。以下のコマンドはクローンしたフォルダで実行します。1 つ目のコマンドは Orca に bot の作成カードを表示します（Orca の bot チャットから実行します）。2 つ目はテンプレートが新しい bot のフォルダに書き込む内容を事前確認します。3 つ目が実際に書き込みます。カードから作った bot にはすでに `SOUL.md` があるため、3 つ目のコマンドには `--replace-soul` が必要です。元のファイルは先に bot フォルダの `.pstack-orca/` に保存されます。1 つ目のコマンドも `--apply` を外すと事前確認だけを行います。
-
-```sh
-deno run -A scripts/pstack.ts offer-bot --template <template> --agent claude --apply
-deno run -A scripts/pstack.ts install-bot --template <template> --bot-home "/absolute/path/to/bot"
-deno run -A scripts/pstack.ts install-bot --template <template> --bot-home "/absolute/path/to/bot" --replace-soul --apply
-```
+最後の列の id を、[bot をインストールする](#bot-をインストールする)の `<template>` に使います。
 
 上流の **Add to Orca** 共有リンクはこのフォークから削除しました。共有リンクが取り込むのはこのリポジトリのファイルではなく、上流の作者が同じ URL のまま変更できるリモートのコピーです。
 

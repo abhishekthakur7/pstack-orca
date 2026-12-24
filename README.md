@@ -6,53 +6,139 @@
 
 [![Package license: MIT](https://img.shields.io/badge/license-MIT-1a1b1e.svg?labelColor=141517)](LICENSE)
 
-[Skills](#skills) · [Bot templates](#bot-templates) · [Automations](#automations)
+[Install the plugin](#install-the-plugin) · [Install skills](#install-skills) · [Install a bot](#install-a-bot) · [Skills](#skills) · [Bot templates](#bot-templates) · [Automations](#automations)
 
 </div>
+
+This is a hardened fork of [posaune0423/pstack-orca](https://github.com/posaune0423/pstack-orca). It gives you an Orca plugin, 85 agent skills and 15 bot templates.
 
 <a name="install"></a>
 <a name="quick-start"></a>
 
-## Installation
+## Before you start
 
-This is a hardened fork. Always install it from a local clone, so that what runs is the copy you reviewed. Never install it by repository name or from the Orca catalog. The upstream commands (`npx skills add posaune0423/pstack-orca`, `/plugin marketplace add posaune0423/pstack-orca`, `orca plugin install posaune0423.pstack-orca`) fetch the upstream author's copy instead, and an Orca catalog install updates itself.
+You need Orca and [Deno](https://deno.com). Deno runs the `scripts/pstack.ts` commands below.
 
-Clone the fork once. The commands below assume the clone is at `$HOME/Developer/pstack-orca`; change the path if yours is elsewhere.
+Clone the fork once. Every command below assumes the clone is at `$HOME/Developer/pstack-orca`; change the path if yours is elsewhere.
 
 ```sh
 git clone https://github.com/abhishekthakur7/pstack-orca.git "$HOME/Developer/pstack-orca"
 ```
 
-### Shared project skills
+Always install from this clone, so that what runs is the copy you reviewed. Do not install by repository name, from the Orca catalog, or from an **Add to Orca** link. Each of those installs the original code, not this hardened copy.
 
-Run from the clone. It links every skill into the project's skill folders for Claude Code, Codex, and other hosts that read `.agents/skills/`. Add `--dry-run` to preview.
+<a name="optional-plugins"></a>
 
-```sh
-cd "$HOME/Developer/pstack-orca"
-deno run -A scripts/pstack.ts install --target all --project "$HOME/path/to/project"
-```
+## Install the plugin
 
-### Optional plugins
+The plugin adds a **pstack for Orca** panel to the Orca sidebar.
 
-**Claude Code** loads the skills and subagents from the folder.
+1. Install it from the clone.
+
+   ```sh
+   orca plugin install "$HOME/Developer/pstack-orca"
+   ```
+
+2. Orca stops, lists the access the plugin asks for, and prints the same command ending in `--approve <fingerprint>`. Read the list. If you agree, run the printed command.
+
+3. Check that it is there.
+
+   ```sh
+   orca plugin list
+   ```
+
+   The list shows `local.pstack-orca`.
+
+On Linux outside Orca, use `orca-ide` in place of `orca`.
+
+**Claude Code (optional).** To load the skills and subagents into one Claude Code session without copying anything:
 
 ```sh
 claude --plugin-dir "$HOME/Developer/pstack-orca"
 ```
 
-**Orca plugin** lets you install skills from a sidebar panel. On Linux outside Orca, use `orca-ide` in place of `orca`.
+<a name="shared-project-skills"></a>
 
-```sh
-orca plugin install "$HOME/Developer/pstack-orca"
-```
+## Install skills
 
-Review the permissions and run the displayed `--approve` command if you agree. For skills, select **Install skills** in the sidebar panel. Do not install by repository name, with or without a ref. Without one, Orca picks the newest version tag, which is the upstream release and not this fork's hardened code.
+Pick one of the two ways.
+
+### For every project, from the Orca panel
+
+1. Open the **pstack for Orca** panel in the Orca sidebar.
+2. Select **Install skills**.
+
+This keeps a copy of the package in `~/.pstack-orca`, copies each skill into `~/.agents/skills`, and puts the Claude Code subagents in `~/.claude/agents`. To remove them, run the Orca command **pstack-orca: Remove installed skills**.
+
+### For one project, from the command line
+
+1. Preview what will be linked.
+
+   ```sh
+   cd "$HOME/Developer/pstack-orca"
+   deno run -A scripts/pstack.ts install --target claude --project "$HOME/path/to/project" --dry-run
+   ```
+
+2. Run the same command without `--dry-run`.
+
+   ```sh
+   deno run -A scripts/pstack.ts install --target claude --project "$HOME/path/to/project"
+   ```
+
+`--target` picks the agent.
+
+| `--target` | Links the skills into |
+| --- | --- |
+| `claude` | `.claude/skills/` |
+| `codex` | `.agents/skills/` |
+| `cursor` | `.cursor/skills/` |
+| `gemini` | `.gemini/skills/` |
+| `all` | all four folders |
+
+The skills are links to the clone, so keep the clone where it is. If the project already has a skill with the same name, the command stops and changes nothing. To link into your home folder for every project, replace `--project <path>` with `--user`.
+
+<a name="bots"></a>
+
+## Install a bot
+
+Orca creates the bot. A second command then copies the reviewed template from the clone into the bot's folder. Pick a template id from the [Bot templates](#bot-templates) table.
+
+1. In a chat inside Orca, ask the agent to run this. Orca shows a **Create bot** card in that chat. `--agent` is the agent the bot runs on, such as `claude` or `codex`.
+
+   ```sh
+   cd "$HOME/Developer/pstack-orca"
+   deno run -A scripts/pstack.ts offer-bot --template <template> --agent claude --apply
+   ```
+
+2. Press **Create bot** on the card.
+
+3. Find the new bot's folder. Orca keeps bots in `~/.orca/bots/`.
+
+   ```sh
+   ls ~/.orca/bots
+   ```
+
+4. Preview what the template will write into that folder.
+
+   ```sh
+   deno run -A scripts/pstack.ts install-bot --template <template> --bot-home "$HOME/.orca/bots/<bot-folder>"
+   ```
+
+5. Write it.
+
+   ```sh
+   deno run -A scripts/pstack.ts install-bot --template <template> --bot-home "$HOME/.orca/bots/<bot-folder>" --replace-soul --apply
+   ```
+
+   `--replace-soul` is needed because the new bot already has a `SOUL.md`. The old file is saved under `.pstack-orca/` in the bot's folder first.
+
+Templates that need **pstack** read their workflows from the clone, so keep the clone where it is. Templates that need Slack or Gmail also need that service connected to the bot in Orca. To run a bot on a schedule, see [Automations](#automations).
 
 <a name="usage"></a>
 
 ## Skills
 
-Start with `$poteto-mode` in Codex or `/poteto-mode` in Claude Code. For the marketplace plugin, use `/pstack-orca:poteto-mode`.
+Start with `$poteto-mode` in Codex or `/poteto-mode` in Claude Code. If you loaded it with `claude --plugin-dir`, use `/pstack-orca:poteto-mode`.
 
 <!-- generated:skills -->
 
@@ -68,17 +154,9 @@ Start with `$poteto-mode` in Codex or `/poteto-mode` in Claude Code. For the mar
 
 <!-- /generated:skills -->
 
-<a name="bots"></a>
-
 ## Bot templates
 
-Create a bot from the clone, so that it gets the reviewed files in `bots/`. Run these from the clone folder. The first command shows a Create bot card in Orca (run it from an Orca bot chat). The second previews what the template would write into the new bot's folder. The third writes it. A bot made from the card already has a `SOUL.md`, so the third command needs `--replace-soul`; it saves the old file under `.pstack-orca/` in the bot's folder first. Leave out `--apply` to preview the first command too.
-
-```sh
-deno run -A scripts/pstack.ts offer-bot --template <template> --agent claude --apply
-deno run -A scripts/pstack.ts install-bot --template <template> --bot-home "/absolute/path/to/bot"
-deno run -A scripts/pstack.ts install-bot --template <template> --bot-home "/absolute/path/to/bot" --replace-soul --apply
-```
+Use the id in the last column as `<template>` in [Install a bot](#install-a-bot).
 
 The upstream **Add to Orca** share links are removed from this fork. A share link imports a remote copy that the upstream author can change at the same URL, not these files.
 
