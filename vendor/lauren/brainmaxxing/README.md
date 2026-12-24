@@ -4,7 +4,7 @@
 
 Stupid simple persistent memory for Claude Code. A markdown vault that your agent reads at session start and writes to when it learns something. It's also an [Obsidian](https://obsidian.md) vault, so you can browse your agent's memory yourself.
 
-Comes with 16 engineering principles as starter content and six skills. Four form a learning loop: `reflect` after sessions, `ruminate` over past conversations, `meditate` to audit and prune. Two support structured work: `plan` for breaking down tasks into phased plans, `review` for principle-grounded code and plan review. Two hooks handle the plumbing: injecting the brain index at startup and rebuilding it when files change.
+Comes with 16 engineering principles as starter content and six skills. Four form a learning loop: `reflect` after sessions, `ruminate` over past conversations, `meditate` to audit and prune. Two support structured work: `plan` for breaking down tasks into phased plans, `review` for principle-grounded code and plan review.
 
 ```mermaid
 graph LR
@@ -39,16 +39,7 @@ You don't need to use all of these. `/reflect` alone gets you most of the value.
 
 ## Installation
 
-Tell Claude Code:
-
-> Install brainmaxxing from https://github.com/poteto/brainmaxxing into this project.
-
-It needs to:
-
-1. Copy `brain/` into the project root (the starter vault)
-2. Copy `.agents/skills/` (brain, reflect, ruminate, meditate, plan, review)
-3. Copy `.claude/hooks/` and merge hook config into `.claude/settings.json`
-4. Append the brain instructions from `CLAUDE.md` into the project's `CLAUDE.md`
+In this fork, use `scripts/pstack.ts init-brain` from the pstack-orca checkout. Do not install from the upstream repository, and do not install hooks; the hook files are removed here.
 
 ## License
 

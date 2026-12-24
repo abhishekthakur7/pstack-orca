@@ -1,17 +1,17 @@
 # Set up pstack-orca
 
-Show the owner the [bot table](../README.md#bots) with each bot’s purpose and requirements. Ask which bots they want, whether they also want pstack skills, and which coding agent they use. Use choices they already gave you. Run the commands for them and resolve relative links against the URL of this guide.
+Show the owner the [bot table](../README.md#bots) with each bot’s purpose and requirements. Ask which bots they want, whether they also want pstack skills, and which coding agent they use. Use choices they already gave you. Run the commands for them and resolve relative links against this guide's path in the local checkout.
 
 ## 1. Install the selected skills and bots
 
-- **Skills.** Follow the [shared project install](../README.md#shared-project-skills) with the chosen names after `--skill`. Confirm the skills appear in the owner's host. For named Claude Code subagents and a local copy of package resources, use the [marketplace plugin](../README.md#optional-plugins).
-- For skills alone, setup is complete. If the owner wants custom models, include `setup-pstack` in their skill selection and invoke it in the host.
+- **Skills.** Follow the [shared project install](../README.md#shared-project-skills) from this checkout. Confirm the skills appear in the owner's host. For named Claude Code subagents, load the folder as described under [optional plugins](../README.md#optional-plugins). Do not install from the upstream repository or the Orca catalog.
+- For skills alone, setup is complete. If the owner wants custom models, make sure `setup-pstack` is installed and invoke it in the host.
 
 For the selected bots:
 
 1. Run `orca bot list --environment local --json`. Match each requested bot to a local entry by name and keep its ID. If the owner renamed a copy or a name is ambiguous, ask which entry to use. If listing fails, report the error and retry once Orca is available.
-2. Send **one message** with the [Add to Orca links](../README.md#bots) for the missing bots. Ask the owner to open each link and approve the addition in Orca. Skip this step when all selected bots are present.
-3. While copies are pending, recheck the list at intervals or when the owner replies. Continue setup as each bot appears, using its installed ID. From its own chat, read its Soul and first-use skill. Dr. EggBot, Samwise, Tinkabot and Benny reference pstack. Follow the pinned links in the copy for their shared workflows.
+2. For each missing bot, follow [Bot templates](../README.md#bots) to create it from this checkout with `scripts/pstack.ts offer-bot` and `install-bot`. Do not use an Add to Orca share link: it imports a remote copy, not the reviewed files in `bots/`. Skip this step when all selected bots are present.
+3. While bots are waiting for the owner to accept their Create bot card, recheck the list when the owner replies. As each bot appears, run `install-bot` on its folder as [Bot templates](../README.md#bots) describes and continue setup with its installed ID. From its own chat, read its Soul and first-use skill. Dr. EggBot, Samwise, Tinkabot and Benny reference pstack. Read their shared workflows from this checkout.
 
 ## 2. Set the inputs for this bot
 
@@ -43,8 +43,8 @@ For the selected bots:
 <!-- /generated:automations -->
 
 1. Run `orca automations list --json` and look for these names on the **copied bot**. Inspect each match with `orca automations show <id> --json`. Reuse its ID. For an imported schedule, set the owner’s IANA timezone with `orca automations edit <id> --timezone '<zone>' --disabled`. For imported Benny events, run `orca automations edit <id> --on 'slack.message in=<channel-id>' --results-to 'thread' --disabled` with the approved channel ID. Leave existing owner-managed automations as configured unless the owner requested changes.
-2. If an entry is missing, fetch its recipe at `https://raw.githubusercontent.com/posaune0423/pstack-orca/<revision>/bots/<template>/template.json`. Use the revision linked from the copied bot, or `main` for the current published template. In its `automations` array, find the matching name and fetch the `prompt` file relative to the template URL. Use the fetched text as the prompt for the new automation.
-3. Register only the missing entry with `orca automations create --bot '<copied bot name>' --name '<recipe name>' --prompt '<fetched prompt text>' --trigger '<recipe cron>' --timezone '<owner’s IANA zone>' --disabled --json`. In Bash, zsh, or fish, write each apostrophe inside a single-quoted value as `'\''`. In fish, double literal backslashes first. For events, use `--on '<recipe event>'` instead of the schedule and timezone options. Check that the event source is connected with `orca automations trigger-options --bot '<copied bot name>' --json`. For Benny’s Slack rules, use `--on 'slack.message in=<approved channel ID>' --results-to 'thread'`. After an interrupted registration, list the copied bot’s automations again before retrying.
+2. If an entry is missing, read its recipe from this checkout at `bots/<template>/template.json`. In its `automations` array, find the matching name and read the `prompt` file next to the template. Show the owner the prompt text and use it for the new automation once they agree. Do not fetch a recipe or prompt from GitHub.
+3. Register only the missing entry with `orca automations create --bot '<copied bot name>' --name '<recipe name>' --prompt '<prompt text>' --trigger '<recipe cron>' --timezone '<owner’s IANA zone>' --disabled --json`. In Bash, zsh, or fish, write each apostrophe inside a single-quoted value as `'\''`. In fish, double literal backslashes first. For events, use `--on '<recipe event>'` instead of the schedule and timezone options. Check that the event source is connected with `orca automations trigger-options --bot '<copied bot name>' --json`. For Benny’s Slack rules, use `--on 'slack.message in=<approved channel ID>' --results-to 'thread'`. After an interrupted registration, list the copied bot’s automations again before retrying.
 4. Keep imported automations paused until the owner asks to enable a specific one. Then run `orca automations edit <id> --enabled`. Verify each ID, trigger, destination, enabled state and timezone with `orca automations show <id> --json`. For command details, use `orca skills get orca-cli --reference automations`.
 
 ## 4. Report back

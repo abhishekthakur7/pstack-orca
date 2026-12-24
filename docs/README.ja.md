@@ -4,7 +4,6 @@
 
 [Lauren Tan](https://github.com/poteto) の [pstack](https://github.com/cursor/plugins/tree/main/pstack) を Orca 向けに移植 · [English](../README.md)
 
-[![CI](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml/badge.svg)](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml)
 [![パッケージのライセンス: MIT](https://img.shields.io/badge/license-MIT-1a1b1e.svg?labelColor=141517)](../LICENSE)
 
 [スキル](#スキル) · [Bot テンプレート](#bot-テンプレート) · [オートメーション](#オートメーション)
@@ -16,32 +15,31 @@
 
 ## インストール
 
+このリポジトリは安全対策を加えたフォークです。確認済みのコピーが動くように、ローカルのチェックアウトからインストールしてください。上流のコマンド（`npx skills add posaune0423/pstack-orca`、`/plugin marketplace add posaune0423/pstack-orca`、`orca plugin install posaune0423.pstack-orca`）は上流の作者のコピーを取得します。Orca カタログからインストールしたプラグインは自動で更新されます。
+
 ### プロジェクトでスキルを共有する
 
-プロジェクトのルートで実行します。スキルは `--skill` で選べます。
-Claude Code、Codex と `.agents/skills/` に対応する他のホストで、同じスキルフォルダを使えます。
-[Skills CLI のランタイムガイド](harness/runtime.md#skills-cli-installs)も参照できます。
+このチェックアウトで実行します。Claude Code、Codex と `.agents/skills/` に対応する他のホスト向けに、すべてのスキルをプロジェクトのスキルフォルダへリンクします。`--dry-run` を付けると事前に確認できます。
 
 ```sh
-npx skills@1.11.0 add posaune0423/pstack-orca --project --skill poteto-mode principle-prove-it-works --agent universal claude-code --symlink --yes
+deno run -A scripts/pstack.ts install --target all --project /absolute/path/to/project
 ```
 
 ### オプションのプラグイン
 
-**Claude Code マーケットプレイス**からスキルとサブエージェントを導入できます。
-
-```text
-/plugin marketplace add posaune0423/pstack-orca
-/plugin install pstack-orca@pstack-orca
-```
-
-**[Orca プラグイン](https://orca.dev/plugins/posaune0423/pstack-orca)** でスキルや bot を追加できます。Linux の外部ターミナルでは `orca` を `orca-ide` に置き換えます。
+**Claude Code** はフォルダからスキルとサブエージェントを読み込みます。
 
 ```sh
-orca plugin install posaune0423.pstack-orca
+claude --plugin-dir /absolute/path/to/pstack-orca
 ```
 
-権限を確認し、承認する場合は表示された `--approve` 付きのコマンドを実行します。スキルを使うにはサイドバーで **Install skills** を選びます。
+**Orca プラグイン**では、サイドバーのパネルからスキルをインストールできます。Linux の外部ターミナルでは `orca` を `orca-ide` に置き換えます。
+
+```sh
+orca plugin install /absolute/path/to/pstack-orca
+```
+
+権限を確認し、承認する場合は表示された `--approve` 付きのコマンドを実行します。スキルを使うにはサイドバーで **Install skills** を選びます。ref を付けずにリポジトリ名でインストールしないでください。Orca は最新のバージョンタグを選ぶため、このフォークのブランチではなく上流のリリースが入ります。
 
 <a name="使い方"></a>
 
@@ -58,9 +56,8 @@ Codex は `$poteto-mode`、Claude Code は `/poteto-mode`、マーケットプ�
 | Benny のワークフロー | 3 | 不具合報告を分類し、再現を試みる。 | [`benny-triage-issue-reports`](../skills/benny-triage-issue-reports/SKILL.md) |
 | How 単独版 | 1 | コードをたどり、機能の仕組みを説明する。 | [`how-standalone`](../skills/how-standalone/SKILL.md) |
 | Brainmaxxing | 6 | 作業記録を振り返り、次回に使えるノートにまとめる。 | [`brainmaxxing-reflect`](../skills/brainmaxxing-reflect/SKILL.md) |
-| Noodle | 36 | Noodle の手順で作業を計画し、成果をレビューする。 | [`noodle-plan`](../skills/noodle-plan/SKILL.md) |
 | bot テンプレートのスキル | 15 | bot テンプレートに付属するスキルを個別に使う。 | [`samwise-garden`](../skills/samwise-garden/SKILL.md) |
-| **合計** | **121** |  |  |
+| **合計** | **85** |  |  |
 
 <!-- /generated:skills -->
 
@@ -68,27 +65,35 @@ Codex は `$poteto-mode`、Claude Code は `/poteto-mode`、マーケットプ�
 
 ## Bot テンプレート
 
-**Add to Orca** を選び、Orca で追加を承認します。プラグインは不要です。
+このチェックアウトから bot を作成すると、`bots/` にある確認済みのファイルが使われます。1 つ目のコマンドは Orca に bot の作成カードを表示します（Orca の bot チャットから実行します）。2 つ目はテンプレートが新しい bot のフォルダに書き込む内容を事前確認します。3 つ目が実際に書き込みます。カードから作った bot にはすでに `SOUL.md` があるため、3 つ目のコマンドには `--replace-soul` が必要です。元のファイルは先に bot フォルダの `.pstack-orca/` に保存されます。1 つ目のコマンドも `--apply` を外すと事前確認だけを行います。
+
+```sh
+deno run -A scripts/pstack.ts offer-bot --template <template> --agent claude --apply
+deno run -A scripts/pstack.ts install-bot --template <template> --bot-home "/absolute/path/to/bot"
+deno run -A scripts/pstack.ts install-bot --template <template> --bot-home "/absolute/path/to/bot" --replace-soul --apply
+```
+
+上流の **Add to Orca** 共有リンクはこのフォークから削除しました。共有リンクが取り込むのはこのリポジトリのファイルではなく、上流の作者が同じ URL のまま変更できるリモートのコピーです。
 
 <!-- generated:bots -->
 
-| Bot テンプレート | できること | 必要なもの | 導入 |
+| Bot テンプレート | できること | 必要なもの | `--template` |
 | --- | --- | --- | --- |
-| [benny](../bots/benny/) | Slack の不具合報告を仕分けし、確認できた不具合の修正をドラフト PR として作成する。 | pstack, Slack | [Add to Orca](https://share.orca.dev/bots/share/03b503a21cd344f6930caaca5799adf5) |
-| [bond](../bots/bond/) | 機密性のある仕事を一件こなし、結果の受け渡し先を記録する。 | なし | [Add to Orca](https://share.orca.dev/bots/share/587ba80cdb9a48f2826cbbfb4cd1d097) |
-| [den](../bots/den/) | 保護者の依頼を家族の bot に取り次ぐ。 | なし | [Add to Orca](https://share.orca.dev/bots/share/d8e0ebc608894ebe80b559f930efacd7) |
-| [dr eggbot](../bots/dr-eggbot/) | 任せたい仕事を聞き、専用の Orca bot を設計して作成を提案する。 | pstack | [Add to Orca](https://share.orca.dev/bots/share/51741787032147d38f9a5d030fb1557e) |
-| [Engineering Lead](../bots/engineering-lead/) | 開発作業を分担し、CI やレビューで止まっているタスクを追う。 | なし | [Add to Orca](https://share.orca.dev/bots/share/38f4ad337b404064a5ea295b9880d841) |
-| [foreman](../bots/foreman/) | 建設業で滞っている業務について、次に何をするか決める。 | なし | [Add to Orca](https://share.orca.dev/bots/share/8af282e0abe645b8b2173829c54cf282) |
-| [jobs](../bots/jobs/) | 製品に加えたい機能と、削ってよい機能を提案する。 | なし | [Add to Orca](https://share.orca.dev/bots/share/fa68f9208f5a4210835b985dfe952307) |
-| [koala](../bots/koala/) | kody.codes の公開に向けて、開発者に届ける方法を考える。 | なし | [Add to Orca](https://share.orca.dev/bots/share/574da44fd4bc41d8baacb3d453f318bf) |
-| [loom](../bots/loom/) | 関連する Gmail スレッドを読み、返信を下書きする。 | Gmail | [Add to Orca](https://share.orca.dev/bots/share/d71813e8b7534dffbd7ae1dc77c0089d) |
-| [porshe](../bots/porshe/) | Gmail から未払いの請求書や、ほかに回収できる収入を探す。 | Gmail | [Add to Orca](https://share.orca.dev/bots/share/1178c17b36b643ab99240753c21ac567) |
-| [samwise](../bots/samwise/) | 繰り返すコードの問題を見つけ、再発を検出するチェックを加える。 | pstack | [Add to Orca](https://share.orca.dev/bots/share/41e4c69494c64ff3a8e024e7388fa2aa) |
-| [stank](../bots/stank/) | シャワーの時間を知らせる短いメッセージを、指定の時刻に送る。 | なし | [Add to Orca](https://share.orca.dev/bots/share/fec1fe9d7d884e3580d477987efce447) |
-| [tinkabot](../bots/tinkabot/) | API をエージェント用プラグインにまとめ、ローカルで動作を確かめる。 | pstack | [Add to Orca](https://share.orca.dev/bots/share/c3f195ebb93e4e118d532478d8aa4fd9) |
-| [떡이](../bots/tteoki/) | X アカウントの投稿を見直し、次の投稿を下書きする。 | なし | [Add to Orca](https://share.orca.dev/bots/share/237e644ac53e4a0fb39923f624d45335) |
-| [wing](../bots/wing/) | 本人の口調に合わせて、マッチングアプリの自己紹介や返信を下書きする。 | なし | [Add to Orca](https://share.orca.dev/bots/share/ab288dcba6504ab3a7bae3ec337fd2fc) |
+| [benny](../bots/benny/) | Slack の不具合報告を仕分けし、確認できた不具合の修正をドラフト PR として作成する。 | pstack, Slack | `benny` |
+| [bond](../bots/bond/) | 機密性のある仕事を一件こなし、結果の受け渡し先を記録する。 | なし | `bond` |
+| [den](../bots/den/) | 保護者の依頼を家族の bot に取り次ぐ。 | なし | `den` |
+| [dr eggbot](../bots/dr-eggbot/) | 任せたい仕事を聞き、専用の Orca bot を設計して作成を提案する。 | pstack | `dr-eggbot` |
+| [Engineering Lead](../bots/engineering-lead/) | 開発作業を分担し、CI やレビューで止まっているタスクを追う。 | なし | `engineering-lead` |
+| [foreman](../bots/foreman/) | 建設業で滞っている業務について、次に何をするか決める。 | なし | `foreman` |
+| [jobs](../bots/jobs/) | 製品に加えたい機能と、削ってよい機能を提案する。 | なし | `jobs` |
+| [koala](../bots/koala/) | kody.codes の公開に向けて、開発者に届ける方法を考える。 | なし | `koala` |
+| [loom](../bots/loom/) | 関連する Gmail スレッドを読み、返信を下書きする。 | Gmail | `loom` |
+| [porshe](../bots/porshe/) | Gmail から未払いの請求書や、ほかに回収できる収入を探す。 | Gmail | `porshe` |
+| [samwise](../bots/samwise/) | 繰り返すコードの問題を見つけ、再発を検出するチェックを加える。 | pstack | `samwise` |
+| [stank](../bots/stank/) | シャワーの時間を知らせる短いメッセージを、指定の時刻に送る。 | なし | `stank` |
+| [tinkabot](../bots/tinkabot/) | API をエージェント用プラグインにまとめ、ローカルで動作を確かめる。 | pstack | `tinkabot` |
+| [떡이](../bots/tteoki/) | X アカウントの投稿を見直し、次の投稿を下書きする。 | なし | `tteoki` |
+| [wing](../bots/wing/) | 本人の口調に合わせて、マッチングアプリの自己紹介や返信を下書きする。 | なし | `wing` |
 
 <!-- /generated:bots -->
 

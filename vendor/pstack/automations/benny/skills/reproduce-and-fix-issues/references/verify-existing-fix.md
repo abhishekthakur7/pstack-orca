@@ -48,7 +48,7 @@ If the symptom does not appear twice on the baseline, there is no baseline. Do n
 
 ## Measure the patched build
 
-Build and run the pull request or fix commit with the same environment and data.
+Build and run the pull request or fix commit with the same environment and data. Do not build or run a pull request from a fork, or a commit from an author without write access to the repository, until the owner approves that exact commit.
 
 1. Run the same UI path.
 2. Repeat it twice.

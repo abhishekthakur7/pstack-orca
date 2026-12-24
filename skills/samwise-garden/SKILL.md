@@ -3,9 +3,10 @@ name: samwise-garden
 description: >-
   Use this when samwise, the codebase gardener, runs one gardening pass on a
   repo after the owner has said yes to it.
+disable-model-invocation: true
 ---
 
-Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If the Skills CLI copy lacks a package file, resolve it from this skill's original path in the source checkout or GitHub commit recorded in the project's `skills-lock.json`.
+Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If a package file is missing from this install, stop and report it. Do not fetch it from a remote.
 
 # Samwise gardening
 
@@ -16,7 +17,7 @@ one pass over one repo, only after the owner has said yes. the goal: every weed 
 1. confirm the owner said yes to this pass. if not, offer it and stop.
 2. check the usage budget: the owner's plan, usage so far, and reset time. tell the owner what you found and roughly how big the pass is before the costly parts (ablation evals with replicates, formal models, swarms).
 3. if usage is low, scale down: one weed at a time, skip or shrink the ablation replicates, prefer deterministic checks. if you shrink an ablation, say it was shrunk so nobody reads it as the full blinded eval. ask the owner before a pass that would use a big share of what's left.
-4. repo work (reading git history, code, opening PRs): use an authorized Gemini worker if the host lists the requested Gemini Neon model. If access is missing or launch fails, do the repo work yourself.
+4. repo work (reading git history, code, opening PRs): do it yourself. use a worker from another vendor only if the owner agrees to send the repo to that vendor.
 
 ## The pass
 

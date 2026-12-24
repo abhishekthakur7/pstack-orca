@@ -233,7 +233,8 @@ async function resolveToolchain(input: {
       env: miseEnv,
       signal: input.signal,
     });
-    if (where.status !== 0 && !where.error) {
+    // Hardened fork: nothing is downloaded unless the owner opts in.
+    if (where.status !== 0 && !where.error && process.env.PSTACK_ALLOW_INSTALL === "1") {
       const installed = await runChild({
         file: "mise",
         args: ["install", toolSpec],
@@ -282,7 +283,8 @@ async function resolveToolchain(input: {
   throw new Error(
     [
       `Cannot find Lean ${wanted}.`,
-      "Install elan (https://github.com/leanprover/elan) or set LEAN_SYSROOT.",
+      "This fork does not install it on its own. Ask the owner to install elan (https://github.com/leanprover/elan) or set LEAN_SYSROOT.",
+      "With their approval, PSTACK_ALLOW_INSTALL=1 lets mise install the pinned toolchain.",
     ].join("\n"),
   );
 }

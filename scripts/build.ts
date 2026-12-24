@@ -323,8 +323,8 @@ function orcaManifest(version: string) {
     screenshots: [
       {
         name: "bots",
-        alt: "Bot templates with Add to Orca buttons and original sources",
-        caption: "Add a bot to Orca or view its original template.",
+        alt: "Bot templates and their original sources",
+        caption: "Browse bot templates and view each original.",
       },
       {
         name: "skills",
@@ -360,7 +360,7 @@ function orcaManifest(version: string) {
         ["install", "Install or update skills"],
         ["status", "Show installed skills"],
         ["uninstall", "Remove installed skills"],
-        ["bots", "Show Add to Orca links"],
+        ["bots", "Show bot templates"],
       ].map(([id, title]) => ({
         id: "pstack-orca." + id,
         title: "pstack-orca: " + title,
@@ -451,7 +451,7 @@ export function outputs(used = new Set<string>()) {
             adapter +
             "). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow." +
             (path.startsWith("skills/")
-              ? " If the Skills CLI copy lacks a package file, resolve it from this skill's original path in the source checkout or GitHub commit recorded in the project's `skills-lock.json`."
+              ? " If a package file is missing from this install, stop and report it. Do not fetch it from a remote."
               : "") +
             "\n\n";
         let [f, b] = splitFront(decode(data), path);

@@ -4,9 +4,10 @@ description: >-
   Use when building a custom UI (page, dashboard, buttons) that should wake an
   Orca bot over a webhook, when the user must provide a webhook sender key, or
   when exposing that UI on Tailscale.
+disable-model-invocation: true
 ---
 
-Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If the Skills CLI copy lacks a package file, resolve it from this skill's original path in the source checkout or GitHub commit recorded in the project's `skills-lock.json`.
+Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If a package file is missing from this install, stop and report it. Do not fetch it from a remote.
 
 # How to make a bot UI
 
@@ -28,7 +29,7 @@ Have the owner enter the URL and any required credential directly in the UI serv
 
 Store the webhook configuration in a local file readable only by the server owner. Buttons POST to this local server. The server forwards the request to the Orca webhook.
 
-Bind the server to `0.0.0.0:<port>`, not `127.0.0.1`. Tailscale peers cannot reach a localhost-only bind.
+Bind the server to `127.0.0.1:<port>`. For owner-approved tailnet access, bind to this machine's Tailscale address (`tailscale ip -4`) instead. Never bind to `0.0.0.0`, which exposes the page to everyone on the local network.
 
 The server sends a JSON object with the fields named in the automation prompt, using the webhook's documented authentication. Use an 8-second timeout and one attempt per click. Do not send media bytes on the webhook.
 
@@ -38,33 +39,21 @@ If a request fails, show its status in the UI. Retry only with explicit user act
 
 ## Put the page on the tailnet
 
+Only when the owner approved tailnet access and the server is bound to the Tailscale address. Otherwise give the loopback URL and skip this section.
+
 Agents on this computer share one Tailscale node. Do not create a second hostname on a node that is already online.
 
-If `tailscale status` shows an online node, skip install. Read the hostname from `tailscale status`. Read the IPv4 address from `tailscale ip -4`. Give the user both URLs:
+If `tailscale status` shows an online node, read the hostname from `tailscale status`. Read the IPv4 address from `tailscale ip -4`. Give the user both URLs:
 
 - `http://<hostname>.<tailnet>.ts.net:<port>`
 - `http://<100.x.x.x>:<port>`
 
 Use HTTP. Do not add HTTPS unless the user asks.
 
-If Tailscale is not installed, install it:
-
-```
-curl -fsSL https://tailscale.com/install.sh | sudo sh
-```
-
-Then start the node with a short hostname:
-
-```
-sudo tailscale up --hostname=<short-name> --accept-dns=false --ssh=false
-```
-
-The command prints a login URL. Send that URL to the user. The user approves the machine in the browser. Do not ask for Tailscale credentials. Do not type them.
+If Tailscale is not installed or the node is offline, stop and ask the owner to install and sign in to Tailscale themselves from tailscale.com. Do not install it, run `sudo`, or bring the node up. Do not ask for Tailscale credentials. Do not type them.
 
 After the node is online, confirm with `tailscale status` and `tailscale ip -4`.
 Probe `http://<100.x.x.x>:<port>/` and expect HTTP 200.
-
-If the login URL expires, run `tailscale up` again and send the new URL.
 
 ## Handle the webhook wake
 

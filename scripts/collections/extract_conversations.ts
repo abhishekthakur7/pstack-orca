@@ -140,7 +140,7 @@ export function extract(args: string[], brain = false) {
     }
     if (
       !messages.length ||
-      v.cwd && cwd && resolve(cwd) !== resolve(String(v.cwd))
+      v.cwd && (!cwd || resolve(cwd) !== resolve(String(v.cwd)))
     ) continue;
     counts[provider]++;
     const path = join(

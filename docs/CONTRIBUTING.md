@@ -1,5 +1,7 @@
 # Maintaining this package
 
+> **Hardened fork.** This copy is for installing, not for publishing. The build, sync, release and CI steps below describe the upstream project and are not kept working here: the workflows are removed, and `scripts/build.ts` stops at its vendor check. See [AGENTS.md](../AGENTS.md).
+
 Rules for changing the repository are in [AGENTS.md](../AGENTS.md). This page says what each part is, how upstream is taken in, and what the checks do and do not cover.
 
 ```sh
@@ -57,7 +59,6 @@ The distributed wording test scans `skills/`, `bots/`, and `agents/`. Its allowl
 | pstack 0.15.51 | [cursor/plugins](https://github.com/cursor/plugins), `pstack/` | [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb) | 200 | MIT | [`vendor/pstack/`](../vendor/pstack/) |
 | how | [poteto/how](https://github.com/poteto/how) | [`b1ef429`](https://github.com/poteto/how/commit/b1ef42969ea7a2bb50aa26c2480274828a0385e7) | 8 | MIT | [`vendor/lauren/how/`](../vendor/lauren/how/) |
 | brainmaxxing | [poteto/brainmaxxing](https://github.com/poteto/brainmaxxing) | [`ec4d8e4`](https://github.com/poteto/brainmaxxing/commit/ec4d8e43dee639d6f5d94aed3ca16af7b298ecfc) | 35 | MIT | [`vendor/lauren/brainmaxxing/`](../vendor/lauren/brainmaxxing/) |
-| noodle | [poteto/noodle](https://github.com/poteto/noodle) | [`82d2921`](https://github.com/poteto/noodle/commit/82d2921c52370f23f29086de81ccfb600939c037) | 145 | MIT | [`vendor/lauren/noodle/`](../vendor/lauren/noodle/) |
 
 <!-- /generated:upstream -->
 

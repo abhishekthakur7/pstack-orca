@@ -43,7 +43,7 @@ Codebase knowledge, principles, gotchas — anything that informs future session
 
 ### Skill improvements (`.agents/skills/<skill>/`)
 
-If a learning is about how a specific skill works — its process, prompts, or edge cases — update the skill directly.
+If a learning is about how a specific skill works — its process, prompts, or edge cases — propose the skill change and wait for approval.
 
 ### Backlog items
 

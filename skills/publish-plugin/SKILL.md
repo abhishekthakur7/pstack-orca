@@ -3,9 +3,10 @@ name: publish-plugin
 description: >-
   Distribute a Claude Code or Codex plugin via a Git marketplace or the
   host's public directory. Get owner approval before publishing or submitting.
+disable-model-invocation: true
 ---
 
-Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If the Skills CLI copy lacks a package file, resolve it from this skill's original path in the source checkout or GitHub commit recorded in the project's `skills-lock.json`.
+Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If a package file is missing from this install, stop and report it. Do not fetch it from a remote.
 
 # Publish a Claude Code or Codex plugin
 

@@ -178,22 +178,9 @@ export async function sync(
     Deno.removeSync(stage, { recursive: true });
   }
 }
+// Hardened fork: the token comes from the environment only. The macOS keychain is never read.
 function cursorToken(): string | undefined {
-  const token = Deno.env.get("CURSOR_ACCESS_TOKEN");
-  if (token || Deno.build.os !== "darwin") return token;
-  const item = new Deno.Command("/usr/bin/security", {
-    args: [
-      "find-generic-password",
-      "-s",
-      "cursor-access-token",
-      "-a",
-      "cursor-user",
-      "-w",
-    ],
-    stdout: "piped",
-    stderr: "null",
-  }).outputSync();
-  return item.success ? decode(item.stdout).trim() : undefined;
+  return Deno.env.get("CURSOR_ACCESS_TOKEN");
 }
 if (import.meta.main) {
   try {

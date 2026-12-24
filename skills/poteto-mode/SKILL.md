@@ -7,7 +7,7 @@ color: yellow
 allowed-tools: Bash(deno run --no-config --allow-read --allow-env=HOME,USERPROFILE,ORCA_AGENT_SESSION_ID,ORCA_TERMINAL_HANDLE "${CLAUDE_SKILL_DIR}/scripts/resolve-models.ts" --host claude --project "${CLAUDE_PROJECT_DIR}" --preload), PowerShell(deno run --no-config --allow-read --allow-env=HOME,USERPROFILE,ORCA_AGENT_SESSION_ID,ORCA_TERMINAL_HANDLE "${CLAUDE_SKILL_DIR}/scripts/resolve-models.ts" --host claude --project "${CLAUDE_PROJECT_DIR}" --preload)
 ---
 
-Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If the Skills CLI copy lacks a package file, resolve it from this skill's original path in the source checkout or GitHub commit recorded in the project's `skills-lock.json`.
+Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If a package file is missing from this install, stop and report it. Do not fetch it from a remote.
 
 # Poteto mode
 
@@ -76,11 +76,11 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Autonomy
 
-**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
+**Just do it, inside the workspace.** Reversible work in the current project proceeds without asking. Use only the tools the task needs. Ask before any action visible outside the workspace: team chat, ticket updates, comments, emails, pull requests, pushes, evals and scheduled jobs.
 
-**Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
+**Always pause** for irreversible writes: any force-push, merges, deploys, publishes, data deletion, and any message to a person.
 
-**Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
+**Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going. These keep the run going. They do not lift the two rules above.
 
 **No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
 
@@ -96,7 +96,7 @@ Use the directory containing this skill and the host's agent ID (for example, `c
 
 !`deno run --no-config --allow-read --allow-env=HOME,USERPROFILE,ORCA_AGENT_SESSION_ID,ORCA_TERMINAL_HANDLE "${CLAUDE_SKILL_DIR}/scripts/resolve-models.ts" --host claude --project "${CLAUDE_PROJECT_DIR}" --preload`
 
-**Orca launch.** The owner authorizes poteto-mode to use an Orca worker when an otherwise permitted delegate has an `orca` entry. An explicit restriction on delegation still applies. Validate the entry using the runtime adapter's Orca worker dispatch rules. Then run `orca orchestration worker-start --agent <agent-id>` with the task and workspace options from the Orca adapter. For an entry with a model, pass `--model <model-id>` and pass the configured `--effort <effort>` unchanged when present.
+**Orca launch.** Ask the owner before launching an Orca worker for a delegate that has an `orca` entry. An explicit restriction on delegation still applies. Validate the entry using the runtime adapter's Orca worker dispatch rules. Then run `orca orchestration worker-start --agent <agent-id>` with the task and workspace options from the Orca adapter. For an entry with a model, pass `--model <model-id>` and pass the configured `--effort <effort>` unchanged when present.
 
 **Native launch.** Use the entry's `model` and starting `effort` when the host supports them. Apply the runtime adapter's Orca worker dispatch rules to a configured agent-only selection. If the resolver supplies `requested` and `fallback`, use the native `fallback` and report it. A fallback without a model inherits the parent's model. Use the runtime adapter's fallback rules when a route is unavailable.
 

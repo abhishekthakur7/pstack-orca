@@ -20,14 +20,14 @@
   "screenshots": [
     {
       "path": "docs/assets/orca/bots.png",
-      "alt": "Bot templates with Add to Orca buttons and original sources",
-      "caption": "Add a bot to Orca or view its original template.",
+      "alt": "Bot templates and their original sources",
+      "caption": "Browse bot templates and view each original.",
       "theme": "dark"
     },
     {
       "path": "docs/assets/orca/bots-light.png",
-      "alt": "Bot templates with Add to Orca buttons and original sources",
-      "caption": "Add a bot to Orca or view its original template.",
+      "alt": "Bot templates and their original sources",
+      "caption": "Browse bot templates and view each original.",
       "theme": "light"
     },
     {
@@ -84,7 +84,7 @@
       },
       {
         "id": "pstack-orca.bots",
-        "title": "pstack-orca: Show Add to Orca links"
+        "title": "pstack-orca: Show bot templates"
       }
     ],
     "statusBarItems": [

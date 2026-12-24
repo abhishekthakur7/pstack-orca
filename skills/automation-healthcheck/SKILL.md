@@ -4,9 +4,10 @@ description: >-
   Use when auditing Orca bot automations for token waste, offering a fleet checkup
   after template import, deciding cadence, or running the standing
   routine-healthcheck wake.
+disable-model-invocation: true
 ---
 
-Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If the Skills CLI copy lacks a package file, resolve it from this skill's original path in the source checkout or GitHub commit recorded in the project's `skills-lock.json`.
+Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If a package file is missing from this install, stop and report it. Do not fetch it from a remote.
 
 # Routine healthcheck
 

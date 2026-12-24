@@ -429,7 +429,7 @@
                 : h(
                   "button",
                   { class: "btn small", disabled: true },
-                  "Coming soon",
+                  "Install from checkout",
                 ),
               linkButton(bot.original.label, bot.original.url, "external", "btn small ghost"),
             ),

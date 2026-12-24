@@ -28,8 +28,11 @@ Find the project conversation directory:
 Run the extraction script to parse JSONL conversation files into readable text and split into batches:
 
 ```bash
+OUT_DIR="$(mktemp -d)"
 python3 .agents/skills/ruminate/scripts/extract-conversations.py "$CONV_DIR" "$OUT_DIR" --batches N
 ```
+
+`CONV_DIR` is the one directory from step 2. `OUT_DIR` must be a fresh `mktemp -d` directory, never an existing one.
 
 Choose N based on the number of conversations found: ~1 batch per 20 conversations, minimum 2, maximum 10.
 
@@ -68,7 +71,7 @@ After all agents complete, read all findings files. Cross-reference with existin
 
 Present findings to the user in a table with columns: finding, frequency/evidence, and proposed action. Be honest about which findings are one-offs vs. recurring patterns — let the user decide what's worth adding.
 
-**Route skill-specific learnings.** Check if any findings are about how a specific skill should work — its process, prompts, edge cases, or troubleshooting. Update the skill's SKILL.md directly. Read the skill first to avoid duplicating or contradicting existing content.
+**Route skill-specific learnings.** Check if any findings are about how a specific skill should work — its process, prompts, edge cases, or troubleshooting. Propose the change to the skill's SKILL.md and wait for approval. Read the skill first to avoid duplicating or contradicting existing content.
 
 Apply only the changes the user approves. Follow brain writing conventions:
 
@@ -79,7 +82,7 @@ Apply only the changes the user approves. Follow brain writing conventions:
 
 ### 7. Clean up
 
-Remove the temporary extraction directory:
+Remove the temporary extraction directory, and only if it is the `mktemp -d` directory created in step 3:
 
 ```bash
 rm -rf "$OUT_DIR"

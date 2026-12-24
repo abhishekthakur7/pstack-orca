@@ -3,9 +3,10 @@ name: wrap-api-as-plugin
 description: >-
   Wrap an HTTP API or OpenAPI spec as a Claude Code or Codex plugin with MCP
   tools and skills. Use before scaffolding.
+disable-model-invocation: true
 ---
 
-Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If the Skills CLI copy lacks a package file, resolve it from this skill's original path in the source checkout or GitHub commit recorded in the project's `skills-lock.json`.
+Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If a package file is missing from this install, stop and report it. Do not fetch it from a remote.
 
 # Wrap an API as a plugin
 

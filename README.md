@@ -4,7 +4,6 @@
 
 [Lauren Tan](https://github.com/poteto)'s [pstack](https://github.com/cursor/plugins/tree/main/pstack) for Orca · [日本語](docs/README.ja.md)
 
-[![CI](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml/badge.svg)](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml)
 [![Package license: MIT](https://img.shields.io/badge/license-MIT-1a1b1e.svg?labelColor=141517)](LICENSE)
 
 [Skills](#skills) · [Bot templates](#bot-templates) · [Automations](#automations)
@@ -16,32 +15,31 @@
 
 ## Installation
 
+This is a hardened fork. Install it from your local checkout, so that what runs is the copy you reviewed. The upstream commands (`npx skills add posaune0423/pstack-orca`, `/plugin marketplace add posaune0423/pstack-orca`, `orca plugin install posaune0423.pstack-orca`) fetch the upstream author's copy instead, and an Orca catalog install updates itself.
+
 ### Shared project skills
 
-Run from your project root. Choose skills with `--skill`.
-Claude Code, Codex, and other hosts that support `.agents/skills/` share the same skill folders.
-See the [Skills CLI runtime guide](docs/harness/runtime.md#skills-cli-installs).
+Run from this checkout. It links every skill into the project's skill folders for Claude Code, Codex, and other hosts that read `.agents/skills/`. Add `--dry-run` to preview.
 
 ```sh
-npx skills@1.11.0 add posaune0423/pstack-orca --project --skill poteto-mode principle-prove-it-works --agent universal claude-code --symlink --yes
+deno run -A scripts/pstack.ts install --target all --project /absolute/path/to/project
 ```
 
 ### Optional plugins
 
-**Claude Code marketplace** installs skills and subagents.
-
-```text
-/plugin marketplace add posaune0423/pstack-orca
-/plugin install pstack-orca@pstack-orca
-```
-
-**[Orca plugin](https://orca.dev/plugins/posaune0423/pstack-orca)** lets you install skills and add bots. On Linux outside Orca, use `orca-ide` in place of `orca`.
+**Claude Code** loads the skills and subagents from the folder.
 
 ```sh
-orca plugin install posaune0423.pstack-orca
+claude --plugin-dir /absolute/path/to/pstack-orca
 ```
 
-Review the permissions and run the displayed `--approve` command if you agree. For skills, select **Install skills** in the sidebar panel.
+**Orca plugin** lets you install skills from a sidebar panel. On Linux outside Orca, use `orca-ide` in place of `orca`.
+
+```sh
+orca plugin install /absolute/path/to/pstack-orca
+```
+
+Review the permissions and run the displayed `--approve` command if you agree. For skills, select **Install skills** in the sidebar panel. Do not install by repository name without a ref: Orca then picks the newest version tag, which is the upstream release and not this fork's hardened branch.
 
 <a name="usage"></a>
 
@@ -58,9 +56,8 @@ Start with `$poteto-mode` in Codex or `/poteto-mode` in Claude Code. For the mar
 | Benny's workflows | 3 | Triage and reproduce bug reports. | [`benny-triage-issue-reports`](skills/benny-triage-issue-reports/SKILL.md) |
 | How, standalone | 1 | Trace how a part of a codebase works. | [`how-standalone`](skills/how-standalone/SKILL.md) |
 | Brainmaxxing | 6 | Turn project sessions into reusable notes. | [`brainmaxxing-reflect`](skills/brainmaxxing-reflect/SKILL.md) |
-| Noodle | 36 | Plan and review work with Noodle's workflows. | [`noodle-plan`](skills/noodle-plan/SKILL.md) |
 | Bot template skills | 15 | Run the individual skills bundled with bot templates. | [`samwise-garden`](skills/samwise-garden/SKILL.md) |
-| **Total** | **121** |  |  |
+| **Total** | **85** |  |  |
 
 <!-- /generated:skills -->
 
@@ -68,27 +65,35 @@ Start with `$poteto-mode` in Codex or `/poteto-mode` in Claude Code. For the mar
 
 ## Bot templates
 
-Select **Add to Orca** and approve the bot in Orca. No plugin required.
+Create a bot from this checkout, so that it gets the reviewed files in `bots/`. The first command shows a Create bot card in Orca (run it from an Orca bot chat). The second previews what the template would write into the new bot's folder. The third writes it. A bot made from the card already has a `SOUL.md`, so the third command needs `--replace-soul`; it saves the old file under `.pstack-orca/` in the bot's folder first. Leave out `--apply` to preview the first command too.
+
+```sh
+deno run -A scripts/pstack.ts offer-bot --template <template> --agent claude --apply
+deno run -A scripts/pstack.ts install-bot --template <template> --bot-home "/absolute/path/to/bot"
+deno run -A scripts/pstack.ts install-bot --template <template> --bot-home "/absolute/path/to/bot" --replace-soul --apply
+```
+
+The upstream **Add to Orca** share links are removed from this fork. A share link imports a remote copy that the upstream author can change at the same URL, not these files.
 
 <!-- generated:bots -->
 
-| Bot template | What it does | Needs | Install |
+| Bot template | What it does | Needs | `--template` |
 | --- | --- | --- | --- |
-| [benny](bots/benny/) | Triage Slack bug reports and open draft pull requests for confirmed bugs. | pstack, Slack | [Add to Orca](https://share.orca.dev/bots/share/03b503a21cd344f6930caaca5799adf5) |
-| [bond](bots/bond/) | Complete one confidential task and record where the result went. | None | [Add to Orca](https://share.orca.dev/bots/share/587ba80cdb9a48f2826cbbfb4cd1d097) |
-| [den](bots/den/) | Relay a parent's requests to the family's bots. | None | [Add to Orca](https://share.orca.dev/bots/share/d8e0ebc608894ebe80b559f930efacd7) |
-| [dr eggbot](bots/dr-eggbot/) | Design an Orca bot around one job and offer to create it. | pstack | [Add to Orca](https://share.orca.dev/bots/share/51741787032147d38f9a5d030fb1557e) |
-| [Engineering Lead](bots/engineering-lead/) | Split development work into tasks and follow up on CI and reviews. | None | [Add to Orca](https://share.orca.dev/bots/share/38f4ad337b404064a5ea295b9880d841) |
-| [foreman](bots/foreman/) | Pick the next steps for a construction business with a backlog. | None | [Add to Orca](https://share.orca.dev/bots/share/8af282e0abe645b8b2173829c54cf282) |
-| [jobs](bots/jobs/) | Suggest product features and identify what to cut. | None | [Add to Orca](https://share.orca.dev/bots/share/fa68f9208f5a4210835b985dfe952307) |
-| [koala](bots/koala/) | Plan how to reach developers for the kody.codes launch. | None | [Add to Orca](https://share.orca.dev/bots/share/574da44fd4bc41d8baacb3d453f318bf) |
-| [loom](bots/loom/) | Read related Gmail threads and draft a reply. | Gmail | [Add to Orca](https://share.orca.dev/bots/share/d71813e8b7534dffbd7ae1dc77c0089d) |
-| [porshe](bots/porshe/) | Find unpaid invoices and other collectible income in Gmail. | Gmail | [Add to Orca](https://share.orca.dev/bots/share/1178c17b36b643ab99240753c21ac567) |
-| [samwise](bots/samwise/) | Find recurring code problems and add checks that catch them. | pstack | [Add to Orca](https://share.orca.dev/bots/share/41e4c69494c64ff3a8e024e7388fa2aa) |
-| [stank](bots/stank/) | Send a short shower reminder at the chosen time. | None | [Add to Orca](https://share.orca.dev/bots/share/fec1fe9d7d884e3580d477987efce447) |
-| [tinkabot](bots/tinkabot/) | Turn an API into an agent plugin and verify it locally. | pstack | [Add to Orca](https://share.orca.dev/bots/share/c3f195ebb93e4e118d532478d8aa4fd9) |
-| [떡이](bots/tteoki/) | Review an X account and draft its next post. | None | [Add to Orca](https://share.orca.dev/bots/share/237e644ac53e4a0fb39923f624d45335) |
-| [wing](bots/wing/) | Draft dating-app profiles and replies in your voice. | None | [Add to Orca](https://share.orca.dev/bots/share/ab288dcba6504ab3a7bae3ec337fd2fc) |
+| [benny](bots/benny/) | Triage Slack bug reports and open draft pull requests for confirmed bugs. | pstack, Slack | `benny` |
+| [bond](bots/bond/) | Complete one confidential task and record where the result went. | None | `bond` |
+| [den](bots/den/) | Relay a parent's requests to the family's bots. | None | `den` |
+| [dr eggbot](bots/dr-eggbot/) | Design an Orca bot around one job and offer to create it. | pstack | `dr-eggbot` |
+| [Engineering Lead](bots/engineering-lead/) | Split development work into tasks and follow up on CI and reviews. | None | `engineering-lead` |
+| [foreman](bots/foreman/) | Pick the next steps for a construction business with a backlog. | None | `foreman` |
+| [jobs](bots/jobs/) | Suggest product features and identify what to cut. | None | `jobs` |
+| [koala](bots/koala/) | Plan how to reach developers for the kody.codes launch. | None | `koala` |
+| [loom](bots/loom/) | Read related Gmail threads and draft a reply. | Gmail | `loom` |
+| [porshe](bots/porshe/) | Find unpaid invoices and other collectible income in Gmail. | Gmail | `porshe` |
+| [samwise](bots/samwise/) | Find recurring code problems and add checks that catch them. | pstack | `samwise` |
+| [stank](bots/stank/) | Send a short shower reminder at the chosen time. | None | `stank` |
+| [tinkabot](bots/tinkabot/) | Turn an API into an agent plugin and verify it locally. | pstack | `tinkabot` |
+| [떡이](bots/tteoki/) | Review an X account and draft its next post. | None | `tteoki` |
+| [wing](bots/wing/) | Draft dating-app profiles and replies in your voice. | None | `wing` |
 
 <!-- /generated:bots -->
 

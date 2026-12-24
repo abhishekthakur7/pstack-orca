@@ -58,7 +58,7 @@ Ask: "Would I include this in a prompt for a *different* task?"
 
 - **Yes** -> write to `brain/`. It's durable knowledge.
 - **No, it's plan-specific** -> update the plan's docs instead.
-- **No, it's a skill issue** -> update the skill file directly.
+- **No, it's a skill issue** -> propose the skill change and wait for approval.
 - **No, it needs follow-up work** -> file a todo.
 
 ## Maintenance

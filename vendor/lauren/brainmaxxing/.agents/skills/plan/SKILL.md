@@ -57,7 +57,7 @@ Run multiple agents in parallel when investigating independent areas.
 
 Check installed skills (`.agents/skills/`, `.claude/skills/`) for any that match the plan's domain. **Invoke matched skills** — read their output and incorporate domain guidance into the plan.
 
-If the plan touches a domain **not covered** by installed skills, use `find-skills` to search for a relevant skill. If one is found, install it (project-local) and incorporate its guidance. Note what was installed so the user can see it. After the plan is written, delete any one-off skills that won't be needed again.
+If the plan touches a domain **not covered** by installed skills, tell the user. Do not search for, download or install skills.
 
 ## Step 5 — Write the Plan
 
@@ -147,7 +147,7 @@ Per prove-it-works: "it compiles" is not verification. Every phase must describe
 
 Update `brain/plans/index.md` with a wikilink to the new plan's overview.
 
-Do NOT edit `brain/index.md` — the auto-index hook maintains it automatically.
+Add new plan files to `brain/index.md` yourself; no hook maintains it in this fork.
 
 ## Step 8 — Present to User
 

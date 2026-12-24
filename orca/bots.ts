@@ -47,7 +47,8 @@ export function bots(root = ROOT): Bot[] {
         id,
         name: template.name,
         summary: catalog.summaries[id]?.en ?? template.purpose,
-        copy: catalog.shareLinks[id] ?? null,
+        // Hardened fork: share links import a remote copy the upstream author can change, so none is offered.
+        copy: null,
         color: source.avatarColor ?? null,
         needs: [...needs],
         original: {
@@ -60,9 +61,9 @@ export function bots(root = ROOT): Bot[] {
 
 export function describeBots(list: Bot[]): string {
   return [
-    "Open a link to add a bot to Orca with its instructions and skills.",
+    "Create a bot from this checkout with scripts/pstack.ts offer-bot and install-bot. Share links are disabled in this fork.",
     ...list.map((bot) =>
-      `${bot.name}: ${bot.summary}\n  ${bot.copy ?? "No copy link yet"}`
+      `${bot.name}: ${bot.summary}\n  ${bot.copy ?? `bots/${bot.id}/`}`
     ),
   ].join("\n");
 }

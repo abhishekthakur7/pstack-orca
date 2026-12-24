@@ -192,6 +192,11 @@ async function findTlc(cwd: string) {
     Promise.all([mise("where", TLC_TOOL), mise("which", "java", "--tool", JAVA_TOOL)]);
   let found = await where();
   if (found.some((r) => r.status !== 0)) {
+    // Hardened fork: nothing is downloaded unless the owner opts in.
+    if (process.env.PSTACK_ALLOW_INSTALL !== "1")
+      throw new Error(
+        `Cannot find TLC, and this fork does not install it on its own.\nAsk the owner. With their approval, run this again with PSTACK_ALLOW_INSTALL=1 to let mise install ${JAVA_TOOL} and tla2tools 1.7.4 (checksum-pinned).\nOr set TLA2TOOLS to the path of tla2tools.jar, and JAVA to a java binary (Java 11 or later).`,
+      );
     const r = await mise("install", JAVA_TOOL, TLC_TOOL);
     if (r.status !== 0)
       throw new Error(

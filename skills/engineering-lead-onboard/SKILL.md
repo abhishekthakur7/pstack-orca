@@ -2,10 +2,11 @@
 name: engineering-lead-onboard
 description: >-
   First-run setup: learn which repos, work tracker, review norms, bot identity,
-  and digest channel to use, then turn on the weekday chase routine.
+  and digest channel to use, then register the weekday chase routine, disabled.
+disable-model-invocation: true
 ---
 
-Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If the Skills CLI copy lacks a package file, resolve it from this skill's original path in the source checkout or GitHub commit recorded in the project's `skills-lock.json`.
+Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If a package file is missing from this install, stop and report it. Do not fetch it from a remote.
 
 Run this once when the bot is first created, and again whenever the user says their setup changed.
 
@@ -20,5 +21,5 @@ Goal: collect just enough to own the engineering loop for this user. Ask in one 
 
 Then:
 - Save the answers as short memory facts (repos, base branches, intake source, reviewers, ready-to-merge rule, identity and co-author trailer, report destination, timezone).
-- Configure a weekday automation that reads `skills/engineering-lead-chase/SKILL.md` with the user's timezone and hours.
+- Register a weekday automation that reads `skills/engineering-lead-chase/SKILL.md` with the user's timezone and hours. Create it disabled and enable it only when the user says so.
 - Reply with a 4 to 6 line summary of how you will work and one example of what a ping from you will look like. Do not start any work until the user hands you a task.

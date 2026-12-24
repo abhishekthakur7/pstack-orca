@@ -32,6 +32,16 @@ export function ensureDependenciesInstalled(): void {
     return;
   }
 
+  // Hardened fork: nothing is installed unless the owner opts in.
+  if (process.env.PSTACK_ALLOW_INSTALL !== "1") {
+    throw new Error(
+      [
+        "poteto-mode tool dependencies are not installed, and this fork does not install them on its own.",
+        `Ask the owner. With their approval, run this again with PSTACK_ALLOW_INSTALL=1 to allow \`bun install --frozen-lockfile\` in ${scriptsDirectory}.`,
+      ].join("\n")
+    );
+  }
+
   const result = Bun.spawnSync(
     [process.execPath, "install", "--frozen-lockfile"],
     { cwd: scriptsDirectory }

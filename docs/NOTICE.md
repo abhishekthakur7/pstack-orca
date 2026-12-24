@@ -8,8 +8,8 @@ The upstream pstack code, agent definitions, workflows, principles and Benny aut
 
 Orca adaptations, packaging and build/install tools are by Asuma Yamada, under MIT.
 
-The additional pinned How, Brainmaxxing and Noodle collections come from Lauren Tan's public repositories under their included licenses. Their source files and links are preserved in `vendor/lauren/` and verified by `vendor/collections.lock.json`. Some Noodle skills are bundled third-party dependencies; their adjacent license notices are retained, and repository ownership is not presented as original authorship of every such file. Namespaced wrappers load the full originals without overwriting pstack's same-name workflows.
+The additional pinned How and Brainmaxxing collections come from Lauren Tan's public repositories under their included licenses. Their source files and links are kept in `vendor/lauren/` and listed in `vendor/collections.lock.json`. This fork removed the Noodle collection and the Brainmaxxing hook files, and changed a few lines in the Brainmaxxing workflows and in Benny's fix-verification reference; those edited files no longer match their locks. Namespaced wrappers load the originals without overwriting pstack's same-name workflows.
 
 The [bot recipe lock](../vendor/grok-bots.lock.json) records the publisher returned by the source service for each archived recipe. The recipes preserve credits in the published profiles, including Matt Whitney for Foreman's construction workflow. The source payloads declare no license. Benny includes Lauren Tan's MIT-licensed pstack workflows.
 
-The Deno helpers under `scripts/collections/` adapt the ruminate and skill-creator scripts from the pinned collections. The complete sources and their applicable third-party notices are retained in [the Noodle collection](../vendor/lauren/noodle/) and [the Brainmaxxing collection](../vendor/lauren/brainmaxxing/).
+The Deno helpers under `scripts/collections/` adapt the ruminate script from the pinned collections. Its source is retained in [the Brainmaxxing collection](../vendor/lauren/brainmaxxing/).

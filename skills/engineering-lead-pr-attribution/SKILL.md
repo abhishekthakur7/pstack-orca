@@ -3,14 +3,15 @@ name: engineering-lead-pr-attribution
 description: >-
   Open and update PRs correctly when working as a bot identity, including
   co-author trailers for the requesting human.
+disable-model-invocation: true
 ---
 
-Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If the Skills CLI copy lacks a package file, resolve it from this skill's original path in the source checkout or GitHub commit recorded in the project's `skills-lock.json`.
+Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If a package file is missing from this install, stop and report it. Do not fetch it from a remote.
 
 Use whenever you, or an agent you launched, opens or pushes to a PR on the user's behalf.
 
 - If PRs open under a bot identity, every commit the bot authors for a human's request carries a trailer on its own line at the end of the message: Co-authored-by: <Human Name> <human-commit-email>. Use the name and email saved during onboarding. If you do not have them, ask once; never invent or guess an email.
 - Put the requesting human in the PR description (Requested by ...) and link the task or issue it resolves, following the repo's PR template if it has one.
-- Open as a draft unless the user's norms say otherwise; mark ready only when the ready-to-merge rule is met.
+- Open as a draft unless the user's norms say otherwise; mark ready only when the user says so.
 - Tell launched agents these rules in their brief so their commits are attributed the same way.
 - Do not add co-author trailers for people who did not ask for or contribute to the change.

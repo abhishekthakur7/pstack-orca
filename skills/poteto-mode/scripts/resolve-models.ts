@@ -3,6 +3,8 @@ import { parseArgs } from "node:util";
 
 // Match SLUG in scripts/package.ts without importing the package into the skill.
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
+// Model and effort come from a project file and are printed into the prompt, so only plain identifiers pass.
+const TOKEN = /^[A-Za-z0-9][A-Za-z0-9._:@+\/\[\]-]{0,127}$/;
 
 interface Model {
   agent: string;
@@ -32,9 +34,11 @@ function parseSelection(value: unknown): Selection {
     const effort = "effort" in value ? value.effort : undefined;
     if (
       typeof agent === "string" && SLUG.test(agent) &&
-      (model === undefined || typeof model === "string" && model) &&
+      (model === undefined ||
+        typeof model === "string" && TOKEN.test(model)) &&
       (effort === undefined ||
-        model !== undefined && typeof effort === "string" && effort)
+        model !== undefined && typeof effort === "string" &&
+          TOKEN.test(effort))
     ) return { agent, model, effort };
   }
   throw Error(

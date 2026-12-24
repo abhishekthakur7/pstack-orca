@@ -1,5 +1,14 @@
 # pstack-orca development
 
+## Hardened fork
+
+This checkout is a hardened install copy of pstack-orca. Read the owner safety rules at the top of [docs/harness/runtime.md](docs/harness/runtime.md) first; they apply to work in this repository too.
+
+- Do not run `scripts/sync_upstream.ts` or `scripts/sync_grok_bots.ts`. They pull unreviewed upstream content into `vendor/`.
+- Do not run `deno task build`. The generated files under `skills/`, `bots/`, `agents/` and `docs/` were edited by hand, and a rebuild would regenerate the original text. `scripts/build.ts` stops at its vendor check because a few vendored files were edited too.
+- The GitHub workflows, the Noodle collection, the Brainmaxxing hooks and the skill-creator helper scripts were removed, so `deno task check` and `deno task test` no longer pass as upstream wrote them.
+- Make changes directly in the installed files. The sections below describe the upstream workflow and are kept for reference.
+
 ## What to edit
 
 - Edit the sources in the [build map](docs/CONTRIBUTING.md#what-the-build-does) for generated files under `skills/`, `agents/`, `bots/`, and `docs/guide/`. Register hand-written exceptions in `HAND_WRITTEN` in [scripts/build.ts](scripts/build.ts) and include the runtime adapter line in hand-written skills. [Review upstream changes before updating the pins](docs/CONTRIBUTING.md#taking-in-upstream).

@@ -43,11 +43,11 @@ Present the user with a consolidated summary. See `references/agents.md` for the
 
 ### 5. Route skill-specific learnings
 
-Check all reports for findings that belong in skill files, not `brain/`. Update the skill's SKILL.md or references/ directly. Read the skill first to avoid duplication.
+Check all reports for findings that belong in skill files, not `brain/`. Propose the change to the skill's SKILL.md or references/ and wait for approval. Read the skill first to avoid duplication.
 
 ### 6. Apply changes
 
-Apply all changes directly. The user reviews the diff.
+Present the proposed changes and apply only what the user approves. Do not modify files outside this repository, including auto-memory under `~/.claude/` and any global `CLAUDE.md`.
 
 - **Outdated notes**: Update or delete
 - **Redundant notes**: Merge into the stronger note, delete the weaker
@@ -57,8 +57,8 @@ Apply all changes directly. The user reviews the diff.
 - **Tensions**: Reword to clarify boundaries
 - **New principles**: Only from the distillation section, only if genuinely independent. Write brain files and update `brain/principles.md`
 - **Merge principles**: Look for principles that are subsets or specific applications of each other — merge the narrower into the broader
-- **CLAUDE.md issues**: Rewrite or delete
-- **Stale memories**: Delete or rewrite
+- **CLAUDE.md issues**: Propose a rewrite of the project's own `CLAUDE.md`
+- **Stale memories**: Report them; do not delete or rewrite memory files
 
 ### 7. Housekeep
 

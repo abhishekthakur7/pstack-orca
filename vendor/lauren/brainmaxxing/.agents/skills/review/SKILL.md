@@ -44,7 +44,7 @@ Check installed skills (`.agents/skills/`, `.claude/skills/`) for any that match
 
 **Invoke matched skills now** — read their output and use domain guidance to inform your review.
 
-For domains not covered by installed skills, use `find-skills` to search for a relevant skill.
+For domains not covered by installed skills, tell the user. Do not search for, download or install skills.
 
 ## Step 5 — Assessment Pipeline
 

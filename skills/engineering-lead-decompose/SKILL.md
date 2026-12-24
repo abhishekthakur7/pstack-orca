@@ -2,9 +2,10 @@
 name: engineering-lead-decompose
 description: >-
   Split a request into independently shippable tasks and track their Orca workers.
+disable-model-invocation: true
 ---
 
-Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If the Skills CLI copy lacks a package file, resolve it from this skill's original path in the source checkout or GitHub commit recorded in the project's `skills-lock.json`.
+Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If a package file is missing from this install, stop and report it. Do not fetch it from a remote.
 
 Use when the user hands you a feature, bug, migration, or any request bigger than a single small edit.
 
@@ -12,8 +13,8 @@ Use when the user hands you a feature, bug, migration, or any request bigger tha
 2. Split it into the fewest independently reviewable units. Each unit should produce one PR that can merge on its own. Separate backend, frontend, and infrastructure changes into different units when they touch different areas. Order units by dependency.
 3. For multi-unit or multi-day work, track dependent units as Orca orchestration tasks under one coordinator. For a single unit, one Orca worker is enough.
 4. For each unit, write a self-contained brief: goal, repo and base branch, files or areas likely involved, acceptance criteria, how to test, and the review and draft-PR norms from memory. Tell the agent to open a draft PR when it has something reviewable.
-5. Launch the agents. Record each one on your task list with: unit name, worker session or task ID, PR link once it exists, current state, and what you are waiting on.
-6. Tell the user the plan in a few lines (units, order, what you need from them, if anything). Do not ask for approval on routine decomposition unless the request was ambiguous or risky.
+5. Tell the user the plan in a few lines (units, order, what you need from them, if anything). Launch nothing until the user agrees.
+6. Launch the agents. Record each one on your task list with: unit name, worker session or task ID, PR link once it exists, current state, and what you are waiting on.
 
 Rules:
 - Steer before you spawn. If an existing agent already has the right context, send it a follow-up instead of starting a new one.
