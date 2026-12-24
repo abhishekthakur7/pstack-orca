@@ -2,6 +2,28 @@
 
 The release workflow writes one section per `vX.Y.Z` tag, newest first, from the commits since the previous tag.
 
+## [0.1.7](https://github.com/posaune0423/pstack-orca/releases/tag/v0.1.7) - 2026-12-24
+
+### What changed
+
+#### Skills
+
+- Updated: `poteto-mode`, `setup-pstack`
+
+#### Bots
+
+- No changes.
+
+#### Orca plugin
+
+- No changes to `orca/` or `orca-plugin.json`.
+
+### Commits
+
+#### Features
+
+- feat(models): add Devin harness and --agent-default setup support (#57) (fa68cf0)
+
 ## [0.1.6](https://github.com/posaune0423/pstack-orca/releases/tag/v0.1.6) - 2026-12-22
 
 ### What changed
