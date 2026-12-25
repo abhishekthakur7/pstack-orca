@@ -25,7 +25,7 @@ Clone the fork once. Every command below assumes the clone is at `$HOME/Develope
 git clone https://github.com/abhishekthakur7/pstack-orca.git "$HOME/Developer/pstack-orca"
 ```
 
-Always install from this clone, so that what runs is the copy you reviewed. Do not install by repository name, from the Orca catalog, or from an **Add to Orca** link. Each of those installs the original code, not this hardened copy.
+Always install from this clone, so that what runs is the copy you reviewed. Do not install by repository name, from the Orca catalog, or from an **Add to Orca** link. Each of those fetches code over the network instead of using your reviewed copy, and the catalog and the **Add to Orca** links point at the original, unhardened code.
 
 <a name="optional-plugins"></a>
 

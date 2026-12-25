@@ -25,7 +25,7 @@ Orca と [Deno](https://deno.com) が必要です。以下の `scripts/pstack.ts
 git clone https://github.com/abhishekthakur7/pstack-orca.git "$HOME/Developer/pstack-orca"
 ```
 
-確認済みのコピーが動くように、必ずこのクローンからインストールしてください。リポジトリ名、Orca カタログ、**Add to Orca** リンクからはインストールしないでください。どれも安全対策前の元のコードが入ります。
+確認済みのコピーが動くように、必ずこのクローンからインストールしてください。リポジトリ名、Orca カタログ、**Add to Orca** リンクからはインストールしないでください。どれも確認済みのコピーを使わず、ネットワークから取得したコードをインストールします。カタログと **Add to Orca** リンクは、安全対策前の元のコードを指しています。
 
 <a name="optional-plugins"></a>
 
