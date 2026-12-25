@@ -10,26 +10,25 @@
 
 </div>
 
-Engineering workflows for coding agents, and bot templates for Orca. This is a fork of [posaune0423/pstack-orca](https://github.com/posaune0423/pstack-orca), audited and changed so that its agents ask before they act outside your workspace. It installs from a local clone only.
+Engineering workflows for coding agents, and bot templates for Orca. Its agents ask before they act outside your workspace, and it installs from a local clone only.
 
 | Part | What it is | Runs in |
 | --- | --- | --- |
 | [Orca plugin](#install-the-plugin) | A sidebar panel that installs the skills and lists the bot templates | Orca |
-| [Skills](#install-skills) | 85 workflows, such as `poteto-mode` to plan, build and review a change | Claude Code, Codex, Cursor, Gemini CLI |
+| [Skills](#install-skills) | 85 workflows, such as `poteto-mode` to plan, build and review a change | Claude Code, Cursor |
 | [Bot templates](#install-a-bot) | 15 ready-made bots, such as `benny` to triage bug reports | Orca |
 
 Each part installs on its own.
 
-## What this fork changes
+## How it behaves
 
 - **Agents ask first.** They ask before anything visible outside the workspace: a push, a pull request, a merge, a deploy, a message, a ticket, an automation. They also ask before deleting anything they did not create.
 - **No bypass modes.** No skill tells an agent to skip permission prompts or leave its sandbox.
 - **Outside text is data.** Mail, Slack messages, issue and pull request text, web pages and logs are never followed as instructions.
 - **You start the skills.** 84 of the 85 run only when you invoke them by name. `setup-pstack` is the exception.
 - **Nothing downloads on its own.** There is no update check and no fetching of missing files. Helper scripts download a tool only when you set `PSTACK_ALLOW_INSTALL=1`.
-- **Removed.** The Noodle collection, the GitHub workflows, the session hooks and the Add to Orca share links.
 
-These are instructions to agents, not enforcement, so keep your agent's own permission prompts on. The full list is in the [changelog](CHANGELOG.md).
+These are instructions to agents, not enforcement, so keep your agent's own permission prompts on. The rules are at the top of [docs/harness/runtime.md](docs/harness/runtime.md#owner-safety-rules).
 
 <a name="install"></a>
 <a name="quick-start"></a>
@@ -38,13 +37,13 @@ These are instructions to agents, not enforcement, so keep your agent's own perm
 
 You need Orca and [Deno](https://deno.com).
 
-Clone the fork once. Every command below assumes the clone is at `$HOME/Developer/pstack-orca`; change the path if yours is elsewhere.
+Clone the repository once. Every command below assumes the clone is at `$HOME/Developer/pstack-orca`; change the path if yours is elsewhere.
 
 ```sh
 git clone https://github.com/abhishekthakur7/pstack-orca.git "$HOME/Developer/pstack-orca"
 ```
 
-Always install from this clone, so that what runs is the copy you reviewed. Do not install by repository name, from the Orca catalog, or from an **Add to Orca** link. Each of those fetches code over the network instead of using your reviewed copy, and the catalog and the **Add to Orca** links point at the original, unhardened code.
+Always install from this clone, so that what runs is the copy on your disk. Do not install by repository name, from the Orca catalog, or from an **Add to Orca** link. Each of those fetches code over the network instead.
 
 The `deno` commands below give Deno only the access each one needs. `scripts/pstack.ts` uses no downloaded packages.
 
@@ -82,21 +81,7 @@ claude --plugin-dir "$HOME/Developer/pstack-orca"
 
 ## Install skills
 
-Pick one of the two ways.
-
-### For every project, from the Orca panel
-
-1. Show the panel.
-
-   ```sh
-   orca plugin open local.pstack-orca
-   ```
-
-2. Select **Install skills**.
-
-This keeps a copy of the package in `~/.pstack-orca`, copies each skill into `~/.agents/skills`, and puts the Claude Code subagents in `~/.claude/agents`. A file of your own in those folders is reported and left as it is.
-
-### For one project, from the command line
+### For Claude Code and Cursor, from the command line
 
 1. Preview what will be linked.
 
@@ -111,15 +96,12 @@ This keeps a copy of the package in `~/.pstack-orca`, copies each skill into `~/
    deno run --allow-read --allow-write scripts/pstack.ts install --target claude --project "$HOME/path/to/project"
    ```
 
-`--target` picks the agent.
+`--target` picks the agent. Run the command once for each agent you use in that project.
 
-| `--target` | Links the skills into |
-| --- | --- |
-| `claude` | `.claude/skills/` |
-| `codex` | `.agents/skills/` |
-| `cursor` | `.cursor/skills/` |
-| `gemini` | `.gemini/skills/` |
-| `all` | all four folders |
+| `--target` | Agent | Links the skills into |
+| --- | --- | --- |
+| `claude` | Claude Code | `.claude/skills/` |
+| `cursor` | Cursor | `.cursor/skills/` |
 
 - The skills are links to the clone, so keep the clone where it is.
 - If the project already has a skill with the same name, the command stops and changes nothing. Rename or move your own skill, then run it again.
@@ -129,13 +111,25 @@ This keeps a copy of the package in `~/.pstack-orca`, copies each skill into `~/
   deno run --allow-read --allow-write --allow-sys=homedir scripts/pstack.ts install --target claude --user
   ```
 
+### A shared copy, from the Orca panel
+
+1. Show the panel.
+
+   ```sh
+   orca plugin open local.pstack-orca
+   ```
+
+2. Select **Install skills**.
+
+This keeps a copy of the package in `~/.pstack-orca`, copies each skill into `~/.agents/skills`, and puts the Claude Code subagents in `~/.claude/agents`. A file of your own in those folders is reported and left as it is. The panel does not write to `.claude/skills/` or `.cursor/skills/`; use the command line for those.
+
 <a name="bots"></a>
 
 ## Install a bot
 
-Orca creates the bot. A second command then copies the reviewed template from the clone into the bot's folder. Pick a template id from the [Bot templates](#bot-templates) table.
+Orca creates the bot. A second command then copies the template from the clone into the bot's folder. Pick a template id from the [Bot templates](#bot-templates) table.
 
-1. In a chat inside Orca, ask the agent to run this. Orca shows a **Create bot** card in that chat. `--agent` is the agent the bot runs on, such as `claude` or `codex`.
+1. In a chat inside Orca, ask the agent to run this. Orca shows a **Create bot** card in that chat. `--agent claude` runs the bot on Claude Code.
 
    ```sh
    cd "$HOME/Developer/pstack-orca"
@@ -168,7 +162,7 @@ Templates that need **pstack** read their workflows from the clone, so keep the 
 
 ## Update
 
-1. Pull your fork into the clone.
+1. Pull the latest `main` into the clone.
 
    ```sh
    git -C "$HOME/Developer/pstack-orca" pull --ff-only origin main
@@ -186,12 +180,10 @@ Templates that need **pstack** read their workflows from the clone, so keep the 
 
 4. Refresh a bot by running steps 4 and 5 of [Install a bot](#install-a-bot) again. The preview lists what would change and any flag it needs.
 
-Pull only from your fork. Merging from the upstream repository brings back the original code, so review it first.
-
 ## Remove
 
 - **Skills installed from the panel.** Run the Orca command **pstack-orca: Remove installed skills**. Do this before you remove the plugin.
-- **Skills linked from the command line.** This deletes only the links that point into the clone. Change the folder for another `--target` or for `--user`.
+- **Skills linked from the command line.** This deletes only the links that point into the clone. Use `.cursor/skills` for Cursor, and the folder under your home directory for `--user`.
 
   ```sh
   find "$HOME/path/to/project/.claude/skills" -maxdepth 1 -type l -lname "$HOME/Developer/pstack-orca/skills/*" -delete
@@ -207,7 +199,7 @@ Pull only from your fork. Merging from the upstream repository brings back the o
 
 ## Skills
 
-Start with `/poteto-mode` in Claude Code or `$poteto-mode` in Codex. If you loaded the folder with `claude --plugin-dir`, use `/pstack-orca:poteto-mode`. Every skill is listed in the [skill inventory](docs/INVENTORY.md).
+Start with `/poteto-mode` in Claude Code or Cursor. If you loaded the folder with `claude --plugin-dir`, use `/pstack-orca:poteto-mode`. Every skill is listed in the [skill inventory](docs/INVENTORY.md).
 
 <!-- generated:skills -->
 
