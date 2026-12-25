@@ -19,64 +19,49 @@
   },
   "summaries": {
     "benny": {
-      "en": "Triage Slack bug reports and open draft pull requests for confirmed bugs.",
-      "ja": "Slack の不具合報告を仕分けし、確認できた不具合の修正をドラフト PR として作成する。"
+      "en": "Triage Slack bug reports and open draft pull requests for confirmed bugs."
     },
     "bond": {
-      "en": "Complete one confidential task and record where the result went.",
-      "ja": "機密性のある仕事を一件こなし、結果の受け渡し先を記録する。"
+      "en": "Complete one confidential task and record where the result went."
     },
     "den": {
-      "en": "Relay a parent's requests to the family's bots.",
-      "ja": "保護者の依頼を家族の bot に取り次ぐ。"
+      "en": "Relay a parent's requests to the family's bots."
     },
     "dr-eggbot": {
-      "en": "Design an Orca bot around one job and offer to create it.",
-      "ja": "任せたい仕事を聞き、専用の Orca bot を設計して作成を提案する。"
+      "en": "Design an Orca bot around one job and offer to create it."
     },
     "engineering-lead": {
-      "en": "Split development work into tasks and follow up on CI and reviews.",
-      "ja": "開発作業を分担し、CI やレビューで止まっているタスクを追う。"
+      "en": "Split development work into tasks and follow up on CI and reviews."
     },
     "foreman": {
-      "en": "Pick the next steps for a construction business with a backlog.",
-      "ja": "建設業で滞っている業務について、次に何をするか決める。"
+      "en": "Pick the next steps for a construction business with a backlog."
     },
     "jobs": {
-      "en": "Suggest product features and identify what to cut.",
-      "ja": "製品に加えたい機能と、削ってよい機能を提案する。"
+      "en": "Suggest product features and identify what to cut."
     },
     "koala": {
-      "en": "Plan how to reach developers for the kody.codes launch.",
-      "ja": "kody.codes の公開に向けて、開発者に届ける方法を考える。"
+      "en": "Plan how to reach developers for the kody.codes launch."
     },
     "loom": {
-      "en": "Read related Gmail threads and draft a reply.",
-      "ja": "関連する Gmail スレッドを読み、返信を下書きする。"
+      "en": "Read related Gmail threads and draft a reply."
     },
     "porshe": {
-      "en": "Find unpaid invoices and other collectible income in Gmail.",
-      "ja": "Gmail から未払いの請求書や、ほかに回収できる収入を探す。"
+      "en": "Find unpaid invoices and other collectible income in Gmail."
     },
     "samwise": {
-      "en": "Find recurring code problems and add checks that catch them.",
-      "ja": "繰り返すコードの問題を見つけ、再発を検出するチェックを加える。"
+      "en": "Find recurring code problems and add checks that catch them."
     },
     "stank": {
-      "en": "Send a short shower reminder at the chosen time.",
-      "ja": "シャワーの時間を知らせる短いメッセージを、指定の時刻に送る。"
+      "en": "Send a short shower reminder at the chosen time."
     },
     "tinkabot": {
-      "en": "Turn an API into an agent plugin and verify it locally.",
-      "ja": "API をエージェント用プラグインにまとめ、ローカルで動作を確かめる。"
+      "en": "Turn an API into an agent plugin and verify it locally."
     },
     "tteoki": {
-      "en": "Review an X account and draft its next post.",
-      "ja": "X アカウントの投稿を見直し、次の投稿を下書きする。"
+      "en": "Review an X account and draft its next post."
     },
     "wing": {
-      "en": "Draft dating-app profiles and replies in your voice.",
-      "ja": "本人の口調に合わせて、マッチングアプリの自己紹介や返信を下書きする。"
+      "en": "Draft dating-app profiles and replies in your voice."
     }
   },
   "bots": [

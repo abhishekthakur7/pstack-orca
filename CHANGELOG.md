@@ -33,4 +33,5 @@ First version of the hardened fork. It starts from upstream `v0.1.7` (commit `a7
 - Removed: the GitHub workflows, the Brainmaxxing session hooks and the skill-creator helper scripts.
 - `sync_grok_bots.ts` reads its token from the environment, not the macOS keychain.
 - The README gives install steps for the plugin, the skills and the bots, all from a local clone.
+- English only. The Japanese README and the Japanese half of the table tooling are removed, the pull request template is translated, and the `tteoki` bot template uses an ASCII name.
 - Edited vendored files no longer match their lock entries on purpose, so `scripts/build.ts` stops at its vendor check. `deno task build`, `check` and `test` are not expected to pass.

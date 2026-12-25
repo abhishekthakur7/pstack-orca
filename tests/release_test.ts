@@ -81,7 +81,7 @@ function repo(d: string) {
     }),
   });
   commit("perf: speed up", {});
-  commit("docs(readme): 日本語の説明 (#7)", {});
+  commit("docs(readme): explain the install steps (#7)", {});
   commit("test: more", {});
   commit("ci: run", {});
   commit("Update something", {});
@@ -93,7 +93,7 @@ function repo(d: string) {
 }
 
 Deno.test("commit subjects parse into types, scopes and breaking changes", () => {
-  const c = parseCommit("abcdef123456", "feat(orca)!: 追加 (#47)");
+  const c = parseCommit("abcdef123456", "feat(orca)!: add (#47)");
   assert.deepEqual(
     [c.type, c.scope, c.breaking, c.short],
     ["feat", "orca", true, "abcdef1"],
@@ -174,7 +174,7 @@ Deno.test("release notes cover each part, group commits and handle the first tag
     assert.match(text, /### Performance\n\n- perf: speed up/);
     assert.match(
       text,
-      /### Documentation\n\n- docs\(readme\): 日本語の説明 \(#7\) \(/,
+      /### Documentation\n\n- docs\(readme\): explain the install steps \(#7\) \(/,
     );
     assert.match(text, /### Maintenance\n\n- ci: run .*\n- test: more/);
     assert.match(text, /### Other\n\n- Update something/);

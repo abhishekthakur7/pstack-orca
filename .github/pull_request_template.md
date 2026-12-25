@@ -1,22 +1,22 @@
 ## ELI5
 
-<!-- 何を変えたか、初めて読む人にも分かる言葉で書く。 -->
+<!-- Describe what changed, in words that a first-time reader can follow. -->
 
 ## What Changed
 
-<!-- 利用者や呼び出し元から見た変更前後と、変更を支える仕組みを書く。 -->
+<!-- Describe the behavior before and after the change, as users or callers see it, and the mechanism that supports it. -->
 
 ## Why
 
-<!-- 解決する問題と、この方法を選んだ理由を書く。 -->
+<!-- Describe the problem being solved and why you chose this approach. -->
 
 ## Linked Issue
 
-<!-- 関連する Issue をリンクする。なければ N/A と理由を書く。 -->
+<!-- Link the related issue. If there is none, write N/A and the reason. -->
 
 ## Visual Proof
 
-<!-- 見た目や操作が変わる場合は、変更前後の画像か動画を横並びで確認できるようにする。サンプルデータを使い、添付は PR に直接アップロードする。対象外なら表を N/A と理由に置き換える。 -->
+<!-- If the look or behavior changes, show before and after images or videos side by side. Use sample data and upload attachments directly to the PR. If this does not apply, replace the table with N/A and the reason. -->
 
 | Before | After |
 | ------ | ----- |
@@ -24,23 +24,23 @@
 
 ## Testing
 
-<!-- 実行したコマンド、確認できた挙動、結果を書く。手動確認は再現できる手順を添える。 -->
+<!-- Describe the commands you ran, the behavior you confirmed, and the results. For manual checks, include steps someone else can repeat. -->
 
 ## Performance
 
-<!-- 性能への影響と確認方法を書く。影響がない場合は理由を書く。 -->
+<!-- Describe the performance impact and how you checked it. If there is no impact, give the reason. -->
 
 ## Risk
 
-**Level:** <!-- Low、Medium、High のいずれか。 -->
-<!-- 何が壊れうるか、誰が影響を受けるか、どう戻すかを書く。 -->
+**Level:** <!-- One of Low, Medium, or High. -->
+<!-- Describe what could break, who is affected, and how to revert. -->
 
 ## Notes
 
-<!-- 生成物、upstream との対応、Orca の実際のスキーマに影響するときは、検証した範囲を書く。 -->
+<!-- If the change affects generated files, the upstream mapping, or Orca's actual schema, describe what you verified. -->
 
 ## Checklist
 
-- [ ] 変更内容、理由、戻し方を書いた。
-- [ ] 変更前後の証跡を添付したか、対象外の理由を書いた。
-- [ ] 該当する検証（`deno task fmt --check`、`deno task lint`、`deno task check`、`deno task test`。生成元を変更した場合は `deno task check` の前に `deno task build`）を実施したか、CI で確認する項目を書いた。
+- [ ] Described the change, the reason, and how to revert it.
+- [ ] Attached before and after evidence, or wrote why it does not apply.
+- [ ] Ran the checks (`deno task fmt --check`, `deno task lint`, `deno task check`, `deno task test`; if you changed a generator source, run `deno task build` before `deno task check`), or listed the items CI will check.

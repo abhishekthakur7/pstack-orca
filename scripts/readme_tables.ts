@@ -17,112 +17,89 @@ import {
   splitFront,
   type Template,
 } from "./package.ts";
-type Lang = "en" | "ja";
 const groups = [
   {
     "key": "pstack",
-    "label": { "en": "pstack workflows", "ja": "pstack のワークフロー" },
+    "label": { "en": "pstack workflows" },
     "description": {
       "en": "Plan a change, compare implementations, or review a PR.",
-      "ja": "変更を計画し、実装案を比較し、PR をレビューする。",
     },
     "examples": ["poteto-mode", "arena"],
   },
   {
     "key": "principle",
-    "label": { "en": "pstack principles", "ja": "pstack の開発原則" },
+    "label": { "en": "pstack principles" },
     "description": {
       "en": "Choose a design or decide what evidence a change needs.",
-      "ja": "設計を選んだり、変更の検証に必要な根拠を決めたりする。",
     },
     "examples": ["principle-prove-it-works"],
   },
   {
     "key": "benny",
-    "label": { "en": "Benny's workflows", "ja": "Benny のワークフロー" },
+    "label": { "en": "Benny's workflows" },
     "description": {
       "en": "Triage and reproduce bug reports.",
-      "ja": "不具合報告を分類し、再現を試みる。",
     },
     "examples": ["benny-triage-issue-reports"],
   },
   {
     "key": "how",
-    "label": { "en": "How, standalone", "ja": "How 単独版" },
+    "label": { "en": "How, standalone" },
     "description": {
       "en": "Trace how a part of a codebase works.",
-      "ja": "コードをたどり、機能の仕組みを説明する。",
     },
     "examples": ["how-standalone"],
   },
   {
     "key": "brainmaxxing",
-    "label": { "en": "Brainmaxxing", "ja": "Brainmaxxing" },
+    "label": { "en": "Brainmaxxing" },
     "description": {
       "en": "Turn project sessions into reusable notes.",
-      "ja": "作業記録を振り返り、次回に使えるノートにまとめる。",
     },
     "examples": ["brainmaxxing-reflect"],
   },
   {
     "key": "noodle",
-    "label": { "en": "Noodle", "ja": "Noodle" },
+    "label": { "en": "Noodle" },
     "description": {
       "en": "Plan and review work with Noodle's workflows.",
-      "ja": "Noodle の手順で作業を計画し、成果をレビューする。",
     },
     "examples": ["noodle-plan"],
   },
   {
     "key": "bot",
-    "label": { "en": "Bot template skills", "ja": "bot テンプレートのスキル" },
+    "label": { "en": "Bot template skills" },
     "description": {
       "en": "Run the individual skills bundled with bot templates.",
-      "ja": "bot テンプレートに付属するスキルを個別に使う。",
     },
     "examples": ["samwise-garden"],
   },
   {
     "key": "orca",
-    "label": { "en": "Orca skills", "ja": "Orca 用スキル" },
+    "label": { "en": "Orca skills" },
     "description": {
       "en": "Work with Orca-specific tools.",
-      "ja": "Orca 固有のツールを操作する。",
     },
     "examples": [],
   },
 ] as const;
 const locales = {
-  en: {
-    skills: ["Category", "Skills", "What you can do", "Try"],
-    bots: ["Bot template", "What it does", "Needs", "Install"],
-    automations: ["Automation", "Bot template", "Trigger"],
-    localTime: "(local time)",
-    ownerChoice: "Owner's choice of Slack channel",
-    total: "Total",
-    none: "None",
-    copy: "Add to Orca",
-    pending: "Link coming",
-  },
-  ja: {
-    skills: ["分類", "数", "できること", "スキルの例"],
-    bots: ["Bot テンプレート", "できること", "必要なもの", "導入"],
-    automations: ["オートメーション", "Bot テンプレート", "トリガー"],
-    localTime: "（現地時刻）",
-    ownerChoice: "オーナーが Slack チャンネルを指定",
-    total: "合計",
-    none: "なし",
-    copy: "Add to Orca",
-    pending: "公開予定",
-  },
+  skills: ["Category", "Skills", "What you can do", "Try"],
+  bots: ["Bot template", "What it does", "Needs", "Install"],
+  automations: ["Automation", "Bot template", "Trigger"],
+  localTime: "(local time)",
+  ownerChoice: "Owner's choice of Slack channel",
+  total: "Total",
+  none: "None",
+  copy: "Add to Orca",
+  pending: "Link coming",
 } as const;
 function tables(
   outputs: Files,
   collections: Record<string, string>,
-  lang: Lang,
   document: string,
 ) {
-  const t = locales[lang],
+  const t = locales,
     upstream = new Set(entries(join(SOURCE, "skills"))),
     r = recipes();
   const paths = Object.keys(outputs).sort(pathOrder);
@@ -187,9 +164,9 @@ function tables(
               ")";
           });
           return [[
-            label[lang],
+            label.en,
             members.length,
-            description[lang],
+            description.en,
             links.join(", "),
           ]];
         }),
@@ -199,9 +176,9 @@ function tables(
       table(
         t.bots,
         bots.map((b) => {
-          const summary = r.summaries[b.id]?.[lang];
+          const summary = r.summaries[b.id]?.en;
           if (!summary) {
-            throw Error("Missing " + lang + " bot summary: " + b.id);
+            throw Error("Missing bot summary: " + b.id);
           }
           const needs = new Set(
             (b.source.plugins ?? []).map((plugin) => plugin.name),
@@ -279,7 +256,7 @@ function tables(
           if (!g) throw Error("Unknown group " + s.g);
           return [
             "[`" + s.n + "`](" + link(s.path) + ")",
-            g.label[lang],
+            g.label.en,
             s.flag ? "`/name`" : "on its own",
             s.desc.trim().replace(/\s+/g, " "),
           ];
@@ -291,7 +268,6 @@ export function documents(outputs: Files, collections: Record<string, string>) {
   const result: Files = {};
   const sections: Record<string, string[]> = {
     "README.md": ["skills", "bots", "automations"],
-    "docs/README.ja.md": ["skills", "bots", "automations"],
     "docs/INVENTORY.md": ["all-skills"],
     "docs/setup.md": ["automations"],
     "docs/CONTRIBUTING.md": ["upstream"],
@@ -301,7 +277,6 @@ export function documents(outputs: Files, collections: Record<string, string>) {
     const made = tables(
       outputs,
       collections,
-      doc.includes(".ja.") ? "ja" : "en",
       doc,
     );
     const next = Deno.readTextFileSync(join(ROOT, doc)).replace(
